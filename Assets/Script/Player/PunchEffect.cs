@@ -1,6 +1,6 @@
 /*
 First Date: 12/11/2026
-Date: 23/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: The Player. Tools > Effects > Build Punch Wind Burst puts it there and fills it in.
         By hand: drag this script onto the Player, then drag Assets/Prefabs/Effects/PunchWindBurst.prefab into Burst Prefab.
@@ -26,10 +26,13 @@ Purpose: A grey burst of wind (dust clouds, wind lines, a shock ring and a few s
          numbers on: DISPLAY page); a critical hit's number is big, orange-red and says CRITICAL.
          A swing that lands on a turtle hiding in its shell (ShellDefense.Blocks) bounces off: no damage, no wind burst,
          no push; the shell hurts the player instead, with sparks and "BLOCKED!" (ShellDefense.Deflect).
-         Walking into reach: Marko's PlayerCombat looks Lunge Reach farther than its reach when the player clicks. A
-         target found past the reach is hit only if, when the blow lands, the spot aimed at is within the reach (+ Reach
-         Slack) and in front of the camera: click a little early while walking up to it and it still lands; stand
-         still and it's a miss (no damage, no burst). A target in reach at the click is hit as before.
+         Walking into reach: Marko's PlayerCombat looks Look Ahead farther than its reach when the player clicks. A
+         target found past the reach is hit as soon as the spot aimed at is within the reach (+ Reach Slack) and in
+         front of the camera, any time from when the blow lands until Hit Window seconds later (the rest of the swing):
+         click first, then walk (or let the monster walk) into reach, and the swing still hits when you get there;
+         never close enough = a miss (no damage, no burst). A target in reach at the click is hit as before, when the
+         blow lands. (1/12/2026: before, it was checked only at the moment the blow landed, 3 m ahead, so walking in
+         a moment late missed.)
 Requirement: PunchEffect.cs x-> PlayerAnimator.cs, PunchCombo.cs, Knockback.cs, DamageNumbers.cs
              PunchEffect.cs o-> PerkEffects.cs, ShellDefense.cs, PlayerCombat.cs
              PunchEffect.cs <-x PlayerAnimationSetup.cs, PlayerCombat.cs, PunchEffectBuilder.cs, TierToolBuilder.cs
@@ -111,11 +114,16 @@ public class PunchEffect : MonoBehaviour
     [SerializeField] Color criticalColor = new Color(1f, 0.15f, 0.1f);
 
     [Header("Walking into reach")]
-    [Tooltip("How much farther than the attack's reach a swing looks for its target when you click (meters). Walk into reach before the blow lands and it still hits; still out of reach then, it misses. 0 = only what's in reach at the click (as before 23/11/2026).")]
-    [Range(0f, 6f)]
-    [SerializeField] float lungeReach = 3f;
+    // Was "lungeReach" (3 m) until 1/12/2026: a new name, so the scenes get the new 6 m (they had saved 3).
+    [Tooltip("How much farther than the attack's reach a swing looks for its target when you click (meters). Walk (or let it walk) into reach during the swing and it still hits; never close enough, it misses. 0 = only what's in reach at the click (as before 23/11/2026).")]
+    [Range(0f, 10f)]
+    [SerializeField] float lookAhead = 6f;
 
-    [Tooltip("Such a target is hit if, when the blow lands, the spot it was aimed at is within the attack's reach plus this many meters (the fist or tool sweeps a little).")]
+    [Tooltip("Such a target can be hit from the moment the blow lands until this many seconds later (the rest of the swing), as soon as you're close enough. 0 = only at the moment the blow lands (as before 1/12/2026).")]
+    [Range(0f, 1.5f)]
+    [SerializeField] float hitWindow = 0.35f;
+
+    [Tooltip("Such a target is close enough when the spot it was aimed at is within the attack's reach plus this many meters (the fist or tool sweeps a little).")]
     [Range(0f, 1.5f)]
     [SerializeField] float reachSlack = 0.3f;
 
@@ -130,9 +138,9 @@ public class PunchEffect : MonoBehaviour
     // The one on the Player (null if none), so Play works without searching.
     public static PunchEffect Current { get; private set; }
 
-    // How much farther than its reach Marko's PlayerCombat looks for a target (Lunge Reach). 0 without a working
+    // How much farther than its reach Marko's PlayerCombat looks for a target (Look Ahead). 0 without a working
     // PunchEffect: then a hit lands at once and can't be checked again when the blow lands.
-    public static float LungeReach => Current != null && Current.isActiveAndEnabled ? Current.lungeReach : 0f;
+    public static float LungeReach => Current != null && Current.isActiveAndEnabled ? Current.lookAhead : 0f;
 
     // ===== Unity messages (Unity calls these) =====
 
@@ -225,7 +233,7 @@ public class PunchEffect : MonoBehaviour
     }
 
     // burst = the size of the wind burst (1 = normal, 0 = none: a tool swing). critical = a red burst. lunge = aimed at
-    // from past the reach: it only lands if the player is close enough by then.
+    // from past the reach: it lands once the player is close enough, from the blow until Hit Window seconds later.
     IEnumerator Land(Component target, Vector3 point, Vector3 normal, System.Action hurt, float delay, float burst,
                      PlayerAction swing = PlayerAction.Punch, bool critical = false, bool lunge = false)
     {
@@ -236,12 +244,25 @@ public class PunchEffect : MonoBehaviour
 
         if (delay > 0f) yield return new WaitForSeconds(delay);   // the fist or tool is on its way
 
+        // Aimed at from past the reach: it lands as soon as the player is close enough, any time until Hit Window
+        // seconds after the blow (the rest of the swing), so clicking first and then walking in still hits.
+        if (lunge)
+        {
+            float until = Time.time + hitWindow;
+            while (true)
+            {
+                if (target == null) yield break;   // gone meanwhile (killed, broken, despawned)
+                if (InReach(body.TransformPoint(spot))) break;
+                if (Time.time >= until) yield break;   // never close enough: the swing hits air
+                yield return null;
+            }
+        }
+
         if (body != null)   // still there (once it's destroyed, Unity treats it as null)
         {
             point = body.TransformPoint(spot);
             normal = body.TransformDirection(facing);
         }
-        if (lunge && !InReach(point)) yield break;   // aimed at from too far and still out of reach: the swing hits air
         // A turtle in its shell (ShellDefense): the hit bounces off. No damage, no wind burst, no push: sparks,
         // "BLOCKED!" and the shell hurts the player instead.
         if (target != null && ShellDefense.Blocks(target))

@@ -1,6 +1,6 @@
 /*
 First Date: 7/11/2026
-Date: 23/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: Put this on the New Game page (Tools > UI > Build Main Title Scene does it: TitleCanvas > Pages > NewGamePage).
 Unity Editor: Defaults = Assets/Config/NewGame/NewGameDefaults.asset (the game as it is now; the tool fills it in).
@@ -24,7 +24,8 @@ Purpose: The New Game options. Every option starts at the game as it is now (the
                                       a new random endless world every game, WorldGenerator). New world is the default
                                       since 23/11/2026 (New World By Default; off = Old world)
            Days to win / Win at     = when the player wins (VictoryScreen)
-           Day length               = Short / Normal / Long (half / as now / double the day length)
+           Day length               = Short / Normal / Long (half / as now / double the day length: 2:30 / 5 / 10
+                                      minutes since 1/12/2026, when the game's day became 5 minutes; was 5 / 10 / 20)
            Start time               = when the first day starts
            Difficulty               = Peaceful (no monsters), Easy, Normal (as now), Hard: how often the night
                                       monsters come (Marko's Night 1 - 5 Spawn Interval: x2 on Easy = half as many,
@@ -367,7 +368,7 @@ public class NewGamePanel : MonoBehaviour
             if (dots.TryGetValue(RowNames[i], out RectTransform dot)) ShowDot(dot, changed[i], animate);
         }
 
-        if (dayLengthInfo != null) dayLengthInfo.text = Mathf.RoundToInt(DayMinutes(dayLength.Picked)) + " min";
+        if (dayLengthInfo != null) dayLengthInfo.text = MinutesText(DayMinutes(dayLength.Picked));
         if (worldInfo != null && world != null) worldInfo.text = world.Picked == NewWorld ? "new random map" : "the map as it is";
         SetText(difficultyInfo, DifficultyText((GameSetup.Difficulty)difficulty.Picked), animate);
         SetText(summary, any ? GoalText() : AllDefault, animate);
@@ -527,6 +528,14 @@ public class NewGamePanel : MonoBehaviour
     {
         float normal = defaults.DayLengthMinutes;
         return pick == 0 ? normal * shortDay : pick == 2 ? normal * longDay : normal;
+    }
+
+    // "5 min", or "2:30 min" when it isn't whole minutes.
+    static string MinutesText(float minutes)
+    {
+        int seconds = Mathf.RoundToInt(minutes * 60f);
+        int m = seconds / 60, s = seconds % 60;
+        return s == 0 ? m + " min" : m + ":" + s.ToString("00") + " min";
     }
 
     int ClosestDay(float minutes)

@@ -14,9 +14,9 @@
   - **The desert** (guide `Docs/Desert Setup.md`): hard **sandstone rocks** (they give Stone but take 2.5 times as
     long to break) and **sandstone caves** with **Gold** rocks (an Iron Pickaxe or better) and **Iron** rocks, and its
     chests.
-  - **The snow** (guide `Docs/Snow Setup.md`): the best place. Snowy pines and spruces, frosty rocks, **snow caves**
-    with **Diamond** rocks (a Gold Pickaxe or better; diamonds make the Diamond tools) and **Gold** rocks, more caves,
-    and **more and better chests** than the desert.
+  - **The snow** (guide `Docs/Snow Setup.md`): the best place. Snowy pines and spruces, frosty rocks, berry bushes
+    (since 1/12/2026), **snow caves** with **Diamond** rocks (a Gold Pickaxe or better; diamonds make the Diamond
+    tools) and **Gold** rocks, more caves, and **more and better chests** than the desert.
   - **Lucky caves:** 1 desert cave in 20 has 4 gold rocks, 1 snow cave in 20 has 4 diamond rocks.
   - **Places you leave stay as you left them:** a chopped tree, a mined rock or an opened chest doesn't come back when
     you return. (Far squares are hidden, not thrown away.)
@@ -69,8 +69,12 @@ The tool:
   minus his Desert Rocks (no plain stones in the desert), plus, in this scene only: **Hill Rocks** (stone rocks on the
   hills' rock), **Sandstone Rocks** (the desert), and the snow's rules: **ChestsSnow** 40, **Rare Chests Snow** 20,
   **Epic Chests Snow** 8, **Legendary Chests Snow** 4 (copies of the desert's chest rules on the snow texture; the
-  desert has 30, 12, 4 and 2), **Trees: Snow Pine / Tall Snow Pine / Snow Spruce / Tall Snow Spruce** (120 each) and
-  **Snow Rocks** 40.
+  desert has 30, 12, 4 and 2), **Trees: Snow Pine / Tall Snow Pine / Snow Spruce / Tall Snow Spruce** (120 each),
+  **Snow Rocks** 40 and **Snow Berry Bushes** 60 (1/12/2026: a copy of his Berry Bushes rule on the snow texture, right
+  behind it; the grassland's has 150). An older ProceduralGenerateScene gets that rule from **Tools > World > Build
+  Tutorial Scene** too (`NewWorldBuilder.AddSnowBerries`), without being built again.
+- **How to play** (1/12/2026): GameScene's HowToPlayCanvas comes with the copy; its pages find the World Generator and
+  show the new world's page (`Docs/How To Play Setup.md`).
 - **Sky light:** saves it for the new scene (like **Tools > World > Set Up Sky Lighting**), so shadows aren't pitch
   black when the title screen opens it.
 - **Build Settings:** adds the scene after GameScene, so the title screen can load it.
@@ -115,8 +119,8 @@ The tool:
   the start.
 - **How much grows** (a full 256 m square of one ground, with the scene's counts): grassland about 180 trees (in
   forest patches), 25 berry bushes, 3 common chests and 1 rare; desert about 5 common, 2 rare, a 2 in 3 chance of an epic
-  and 1 in 3 of a legendary; snow about 80 snowy conifers, 6 to 7 common, 3 rare, 1 epic and a 2 in 3 chance of a
-  legendary.
+  and 1 in 3 of a legendary; snow about 80 snowy conifers, 10 berry bushes, 6 to 7 common, 3 rare, 1 epic and a 2 in 3
+  chance of a legendary.
 - **The start:** a flat clearing 6 m around, half grass and half mud (nothing spawns on the player).
 
 ## Settings (World Generator, in ProceduralGenerateScene)

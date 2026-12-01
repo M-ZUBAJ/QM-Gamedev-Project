@@ -1,10 +1,12 @@
 /*
 First Date: 7/11/2026
-Date: 22/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: Put this on the title screen's menu canvas (Tools > UI > Build Main Title Scene makes TitleCanvas with it).
 Unity Editor: Nothing to connect: it finds its pages and buttons by NAME (TitlePage, NewGamePage, SettingsPage, Title,
-              Subtitle, Buttons, Footer, Version, PlayButton, SettingsButton, QuitButton, BackButton, StartButton...).
+              Subtitle, Buttons, Footer, Version, TutorialButton, PlayButton, SettingsButton, QuitButton, BackButton,
+              StartButton...). Tutorial Scene = what TUTORIAL loads (it must be in File > Build Settings: Tools > World >
+              Build Tutorial Scene puts it there).
               Play Intro: Always / First Time Only (once per game session) / Never (handy while testing).
               Animation Speed: 1 = normal, 2 = everything twice as fast (testing), 0.5 = slow motion.
               Sounds: drag sound files in; empty slots are silent (buttons with their own sound keep it).
@@ -12,6 +14,9 @@ Unity Editor: Nothing to connect: it finds its pages and buttons by NAME (TitleP
 Purpose: The title screen:
            Opening:    fades in from black, the title letters fall in and shine, the line under it types itself,
                        the buttons rise in one by one, then the version and credits fade in.
+           TUTORIAL:   (above PLAY, 1/12/2026) the menu zooms away and the tutorial loads ("TUTORIAL" card): a
+                       practice map with grassland, desert and snow, its pages and goals (TutorialPanel, TutorialGoals).
+                       The tutorial comes back straight to the New Game page (OpenNewGameNext: no opening).
            PLAY:       slides to the New Game page. START GAME there: a white flash, a shockwave ring, a burst of
                        sparks, the menu zooms away, then "DAY 1" and the game loads (ScreenFader) with the choices
                        made (NewGamePanel -> GameSetup): Game Scene, or New World Scene when Map is New world.
@@ -22,7 +27,7 @@ Purpose: The title screen:
          The mouse is free here, and time runs normally (also when coming back from a paused game).
 Requirement: TitleMenu.cs x-> UITween.cs, UISparks.cs, UISound.cs, ScreenFader.cs, TitleTextFX.cs, CascadeIn.cs, ButtonFX.cs, NewGamePanel.cs, GameSetup.cs
              TitleMenu.cs o-> KeyBindingMenu.cs, StepperRow.cs
-             TitleMenu.cs <-x TitleSceneBuilder.cs
+             TitleMenu.cs <-x TitleSceneBuilder.cs, TutorialGoals.cs
 */
 
 using System.Collections;
@@ -61,6 +66,10 @@ public class TitleMenu : MonoBehaviour
              "in Build Settings: Tools > World > Build New World Scene puts it there.")]
     [SerializeField] string newWorldScene = "ProceduralGenerateScene";
 
+    [Tooltip("The scene TUTORIAL loads (its file name): the practice map. It must be in Build Settings: Tools > World > " +
+             "Build Tutorial Scene puts it there.")]
+    [SerializeField] string tutorialScene = "TutorialScene";
+
     [Header("Sounds (optional)")]
     [Tooltip("Mouse over a button.")]
     [SerializeField] AudioClip hoverSound;
@@ -75,6 +84,10 @@ public class TitleMenu : MonoBehaviour
     static readonly Color Gold = new Color(1f, 0.82f, 0.3f);
 
     static bool introSeen;   // First Time Only: the opening already played this session
+
+    // Set by the tutorial before it loads this scene: the title screen then opens straight on the New Game page (no
+    // opening). Used once.
+    public static bool OpenNewGameNext;
 
     CanvasGroup pagesGroup;   // everything on the menu (zooms away on START GAME)
     CanvasGroup titlePage, newGamePage, settingsPage, currentPage;
@@ -109,6 +122,7 @@ public class TitleMenu : MonoBehaviour
         shockwave = Find<Image>("Shockwave");
         newGame = GetComponentInChildren<NewGamePanel>(true);
 
+        Hook(FindDeep(transform, "TutorialButton"), () => { if (!busy && !introPlaying) StartCoroutine(StartTutorial()); });
         Hook(FindDeep(transform, "PlayButton"), () => ShowPage(newGamePage, true));
         Hook(FindDeep(transform, "SettingsButton"), () => ShowPage(settingsPage, true));
         Hook(FindDeep(transform, "QuitButton"), () => { if (!busy) StartCoroutine(QuitGame()); });
@@ -141,6 +155,19 @@ public class TitleMenu : MonoBehaviour
         currentPage = titlePage;
         WriteSubtitle();
 
+        if (OpenNewGameNext && newGamePage != null)   // back from the tutorial: straight to the New Game page
+        {
+            OpenNewGameNext = false;
+            introSeen = true;
+            if (introBlack != null) introBlack.gameObject.SetActive(false);
+            if (title != null) title.FinishIntro();
+            if (buttons != null) buttons.Finish();
+            if (footer != null) footer.alpha = 1f;
+            if (titlePage != null) titlePage.gameObject.SetActive(false);
+            StartCoroutine(OpenNewGamePage());
+            return;
+        }
+
         bool play = playIntro == IntroMode.Always || (playIntro == IntroMode.FirstTimeOnly && !introSeen);
         if (play) StartCoroutine(Intro());
         else if (introBlack != null) introBlack.gameObject.SetActive(false);
@@ -167,6 +194,7 @@ public class TitleMenu : MonoBehaviour
     static void ResetOnPlay()
     {
         introSeen = false;
+        OpenNewGameNext = false;
         UITween.Speed = 1f;
     }
 
@@ -327,6 +355,51 @@ public class TitleMenu : MonoBehaviour
 
         int n = newGame != null ? newGame.DaysToWin : 5;
         ScreenFader.LoadScene(SceneToLoad(), "DAY 1", "Survive " + n + (n == 1 ? " night" : " nights"));
+    }
+
+    // Back from the tutorial: the New Game page fades in, switched on a frame later from a coroutine, like a normal page
+    // switch. Switched on during Start (the first version), its rows' Start ran before Unity had laid out any row, so
+    // every choice's gold highlight slid to a wrong spot between two options (1/12/2026).
+    IEnumerator OpenNewGamePage()
+    {
+        busy = true;
+        yield return null;
+        newGamePage.alpha = 0f;
+        newGamePage.interactable = false;
+        newGamePage.gameObject.SetActive(true);   // its rows cascade in by themselves (CascadeIn)
+        currentPage = newGamePage;
+        yield return UITween.Run(this, 0.3f, UITween.Ease.OutCubic, t => newGamePage.alpha = t);
+        newGamePage.interactable = true;
+        busy = false;
+    }
+
+    // TUTORIAL: a burst of sparks, the menu zooms away, then the practice map loads behind the "TUTORIAL" card. The New
+    // Game page's choices aren't used there (GameSetup leaves the tutorial alone).
+    IEnumerator StartTutorial()
+    {
+        if (!Application.CanStreamedLevelBeLoaded(tutorialScene))
+        {
+            Debug.LogWarning("TitleMenu: \"" + tutorialScene + "\" isn't in Build Settings. Run Tools > World > Build " +
+                             "Tutorial Scene.", this);
+            yield break;
+        }
+        busy = true;
+        if (pagesGroup != null) pagesGroup.blocksRaycasts = false;
+        UISound.Play(startSound);
+        Transform button = FindDeep(transform, "TutorialButton");
+        if (button != null) UISparks.Burst((RectTransform)button, Gold, 24);
+
+        yield return UITween.Wait(0.15f);
+        if (pagesGroup != null)
+        {
+            RectTransform pages = (RectTransform)pagesGroup.transform;
+            yield return UITween.Run(this, 0.5f, UITween.Ease.InCubic, t =>
+            {
+                pages.localScale = Vector3.one * (1f + 0.18f * t);
+                pagesGroup.alpha = 1f - t;
+            });
+        }
+        ScreenFader.LoadScene(tutorialScene, "TUTORIAL", "Learn to survive");
     }
 
     // The old world, or the new one if it was picked (and can be loaded: it must be in Build Settings).

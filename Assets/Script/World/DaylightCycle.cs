@@ -1,6 +1,6 @@
 /*
 First Date: 4/10/2026
-Date: 21/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: Drag this script onto the Directional Light (the sun) in the scene.
 Unity Editor: For a sky that turns orange at sunset and dark blue with a moon at night, use the default Procedural
@@ -24,12 +24,12 @@ Purpose: Day and night. Turns the sun around the world and changes its brightnes
          (Reset On Player Death), and the clock stands still until they respawn: a long look at the death screen
          doesn't let night or the next day go by (before 21/11/2026 the player came back on Day 2 that way).
          The New Game page can change the start time and day length before the game starts (SetStartTime /
-         SetDayLength, used by GameSetup).
+         SetDayLength, used by GameSetup). Day Length Minutes is 5 by default since 1/12/2026 (was 10).
          If the scene has no saved light from the sky (pitch-black shadows when the title screen opens it), it asks
          Unity to work it out from the sky when the game starts, and says in the Console how to fix it for good.
 Requirement: DaylightCycle.cs x-> GameRules.cs, Light (Unity)
              DaylightCycle.cs o-> PlayerHealth.cs
-             DaylightCycle.cs <-x DayCounter.cs, EnemySpawner.cs, GameSetup.cs, NewGameDefaultsSync.cs, TimeCounter.cs, VictoryScreen.cs
+             DaylightCycle.cs <-x DayCounter.cs, EnemySpawner.cs, GameSetup.cs, NewGameDefaultsSync.cs, TimeCounter.cs, TutorialSceneBuilder.cs, VictoryScreen.cs
              DaylightCycle.cs <-o DeathScreen.cs, DesertMonsterSpawner.cs, PerkEffects.cs, PlayerHunger.cs, ViewDistance.cs
 */
 
@@ -59,7 +59,7 @@ public class DaylightCycle : MonoBehaviour
 
     [Range(0.5f, 60f)]
     [Tooltip("How many real minutes one full day (day + night) takes. Minecraft = 20.")]
-    [SerializeField] float dayLengthMinutes = 10f;
+    [SerializeField] float dayLengthMinutes = 5f;   // 10 until 1/12/2026 (the New Game page: Short 2:30, Normal 5, Long 10)
 
     [Min(1)]
     [Tooltip("Which day it is. Starts at 1 and goes up by 1 each time Dawn starts.")]

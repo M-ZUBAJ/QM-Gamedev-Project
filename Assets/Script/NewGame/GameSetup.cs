@@ -1,6 +1,6 @@
 /*
 First Date: 7/11/2026
-Date: 23/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: Nothing to set up (code only, no component). The New Game page fills it; it works by itself in the game.
 Unity Editor: Nothing to set. Pressing Play straight in GameScene (testing) changes nothing: the choices are only used
@@ -26,8 +26,13 @@ Purpose: Remembers the player's New Game choices and puts them into the game whe
            Starting coins                          -> PlayerCoins.SetStartCoins (Marko's script, Tony's [Tony] lines):
                                                       the coins now, and what dying puts them back to
          Other scripts can read what was chosen, e.g. if (GameSetup.ChosenDifficulty == GameSetup.Difficulty.Hard).
+         The tutorial (a scene with TutorialGoals, 1/12/2026) keeps its own settings: nothing is put into it.
+         StartCount (1/12/2026) = how many times START GAME was pressed this session: the How to play pages open once
+         per game started, not again after Play Again or the new world's restart after dying.
 Requirement: GameSetup.cs x-> GameRules.cs, VictoryScreen.cs, DaylightCycle.cs, EnemySpawner.cs, NightMonsters.cs, PlayerHunger.cs, PlayerCoins.cs
+             GameSetup.cs o-> TutorialGoals.cs
              GameSetup.cs <-x NewGameDefaults.cs, NewGamePanel.cs, TitleMenu.cs
+             GameSetup.cs <-o TutorialPanel.cs
 */
 
 using UnityEngine;
@@ -70,6 +75,7 @@ public static class GameSetup
     static bool chosen;   // START GAME was pressed: use the choices in every game scene that loads (Play Again too)
 
     public static bool IsChosen => chosen;
+    public static int StartCount { get; private set; }   // START GAME presses this session (0 = Play pressed in a game scene)
 
     // ===== My methods =====
 
@@ -77,6 +83,7 @@ public static class GameSetup
     public static void Choose()
     {
         chosen = true;
+        StartCount++;   // a new game: How to play may open again (TutorialPanel)
     }
 
     // Forgets every choice (back to "the game as it is").
@@ -109,6 +116,7 @@ public static class GameSetup
     static void ResetOnPlay()
     {
         Clear();
+        StartCount = 0;
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
@@ -125,6 +133,7 @@ public static class GameSetup
         DaylightCycle sun = Object.FindFirstObjectByType<DaylightCycle>();
         VictoryScreen victory = Object.FindFirstObjectByType<VictoryScreen>(FindObjectsInactive.Include);
         if (sun == null && victory == null) return;   // not a game scene (e.g. the title screen)
+        if (Object.FindFirstObjectByType<TutorialGoals>(FindObjectsInactive.Include) != null) return;   // the tutorial keeps its own settings (1/12/2026)
 
         if (victory != null && (DaysToWin.HasValue || WinAt.HasValue))
             victory.SetGoal(DaysToWin ?? victory.DaysToWin, WinAt ?? victory.WinTime);

@@ -19,7 +19,7 @@ Purpose: Saves the light from the sky for the open scene, so it isn't dark when 
          Files: Assets/Scenes/<scene> Lighting.lighting (the settings) and the folder Assets/Scenes/<scene>/ (Unity's
          LightingData.asset + the sky's reflection). Commit them with the scene.
 Requirement: SkyLightingSetup.cs x-> MenuOrder.cs
-             SkyLightingSetup.cs <-x NewWorldBuilder.cs
+             SkyLightingSetup.cs <-x NewWorldBuilder.cs, TutorialSceneBuilder.cs
 */
 
 using System.IO;

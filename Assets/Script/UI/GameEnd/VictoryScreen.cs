@@ -37,6 +37,7 @@ Purpose: The victory page. When the player has survived Days To Win full days an
 Requirement: VictoryScreen.cs x-> DaylightCycle.cs, MenuState.cs, ScreenFader.cs, UITween.cs, Canvas (Unity)
              VictoryScreen.cs o-> PlayerStats.cs, PlayerCoins.cs, UISparks.cs
              VictoryScreen.cs <-x GameEndUIBuilder.cs, GameSetup.cs, NewGameDefaults.cs, NewGameDefaultsSync.cs, NewGamePanel.cs
+             VictoryScreen.cs <-o TutorialPanel.cs
 */
 
 using System.Globalization;       // CultureInfo: "1,250" the same on every computer

@@ -2,7 +2,7 @@
 
 **What the player sees:** instead of the red ball, a low-poly person (Blink's free human, wearing starter clothes).
 It stands, runs (forwards, backwards and sideways), sprints, jumps, falls off edges, flinches when hurt and falls
-down when dead. In first person (F5) the body is hidden, but its shadow stays.
+down when dead. In first person (V; F5 until 1/12/2026) the body is hidden, but its shadow stays.
 
 **How it works:** the ball is still the player. Its collider and scripts do all the moving, jumping and bumping
 into things. The character is a look-only child of the ball (no collider): 1.8 m tall, standing on the bottom of the
@@ -243,7 +243,7 @@ heavy punches (left hook / heavy right) in turn. The clips come from Mixamo: see
 
 1. Play: the character stands where the ball was. **W A S D** runs; **S** runs backwards (Camera Direction) or turns
    around (Move Direction); **Left Shift + W** sprints; **Space** jumps and lands; walking off a ledge falls.
-2. **F5**: first person. The body disappears but its shadow stays. F5 again: third person.
+2. **V**: first person. The body disappears but its shadow stays. V again: third person.
 3. On the Player's **PlayerHealth**, the ⋮ menu > **Test: Take Damage**: the body flinches.
    **Test: Die**: it falls down; after the respawn it stands up again.
 

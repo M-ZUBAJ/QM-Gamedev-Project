@@ -19,7 +19,7 @@ Purpose: Jump with Space, only when standing on something (no jumping again in t
          started it (ForgetPress), so landing doesn't jump again by itself.
 Requirement: PlayerJump.cs x-> KeyBindings.cs, MenuState.cs, Rigidbody (Unity), Collider (Unity)
              PlayerJump.cs o-> PlayerStamina.cs, PlayerController.cs
-             PlayerJump.cs <-o PerkEffects.cs, PlayerAnimator.cs, PlayerController.cs, PlayerGlide.cs, PlayerInfoPage.cs, PlayerStats.cs
+             PlayerJump.cs <-o PerkEffects.cs, PlayerAnimator.cs, PlayerController.cs, PlayerGlide.cs, PlayerInfoPage.cs, PlayerStats.cs, TutorialGoals.cs
 */
 
 using UnityEngine;

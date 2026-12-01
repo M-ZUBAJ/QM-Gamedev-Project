@@ -1,11 +1,11 @@
 /*
 First Date: 12/11/2026
-Date: 22/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: A copy of the player's character under the Main Camera, on the same object as that copy's Animator.
         Tools > Player > Add First Person Hands puts one there, already set up.
 Unity Editor: Fists On Screen picks where the fists sit on the screen (0.3 high = just above the hotbar). Change it
-              WHILE PLAYING in first person (F5) until it looks right, then right-click the component title > Copy
+              WHILE PLAYING in first person (V) until it looks right, then right-click the component title > Copy
               Component, stop playing, right-click > Paste Component Values (Play mode changes are lost otherwise).
               Layer 30 must stay unused by anything else: the hands are drawn on it (see Hands Layer).
               Testing: Play in first person: the fists show. Left click: punch (also right next to a tree or a rock).

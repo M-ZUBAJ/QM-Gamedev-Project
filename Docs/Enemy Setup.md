@@ -71,7 +71,7 @@ SlimeEnemy      Rigidbody (mass 5, rotation frozen) + Sphere Collider (no fricti
    **Test Spawn Enemy**. A slime appears on the ground 10 m from the player. (Or wait for night: 4 come.)
 2. It walks to you, stops close, and attacks: your health goes down.
 3. Hit it with left click: it flinches. Kill it: it falls over, "+N Coins" shows, and its body turns into red
-   particles until it's gone. Attack in first person (**F5**): see the problems table.
+   particles until it's gone. Attack in first person (**V**): see the problems table.
 4. Stand behind a wall or a building: it can't walk through.
 
 ## Settings (open SlimeEnemy.prefab)
@@ -149,6 +149,6 @@ inside `Assets/Imported3D/RPG Monster DUO PBR Polyart/Animations/Slime/*.fbx`: c
 | It stands still | Its **Target** is empty. Enemies placed by hand don't get one: spawn them with the EnemySpawner (Test Spawn Enemy), or drag the Player into Target on both EnemyMovement and EnemyAttack. |
 | It stands with no animation | Model's Animator needs **Controller = SlimeEnemy**. If the Console says the monster "has no state called ...", drag those clips in by hand. |
 | It never attacks | **Stop Distance** must be smaller than **Attack Range**. |
-| I can't hit it in third person | Marko's PlayerCombat attack ray starts at the camera and is 2.5 m long (`PlayerCombat.cs:90`), and in third person the camera is behind the player. Attack in first person (F5). |
+| I can't hit it in third person | Marko's PlayerCombat attack ray starts at the camera and is 2.5 m long (`PlayerCombat.cs:90`), and in third person the camera is behind the player. Attack in first person (V). |
 | It gets stuck behind a wall | It walks straight at the player (no path finding). |
 | It's pink | Its materials need the **Standard** shader (the pack's already do). |

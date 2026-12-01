@@ -1,6 +1,6 @@
 /*
 First Date: 21/11/2026
-Date: 21/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: Nothing to set up. It's an Editor tool (it's in an "Editor" folder, so it is not part of the game).
 Unity Editor: Menu Tools > UI > Build Pause Menu (it asks first, and saves your open scenes). It makes
@@ -10,12 +10,15 @@ Unity Editor: Menu Tools > UI > Build Pause Menu (it asks first, and saves your 
 Purpose: The Esc pause menu, in one click:
            PauseCanvas (Canvas, Sort Order 40: over the HUD, chest panels and the victory page, under the screen fader;
                         PauseMenu)
-             > Pause (switched off until Esc): a dark backdrop, PAUSED, < RESUME (top left), MAIN MENU (top right),
-               the settings' KEY BINDINGS, CONTROLS and DISPLAY tabs (made by the title screen's own builder,
-               TitleSceneBuilder.MakeSettingsTabs, so they look and work the same: KeyBindingMenu, ControlsMenu,
-               DisplayMenu) and a hint at the bottom.
+             > Pause (switched off until P or Esc): a dark backdrop, PAUSED, < RESUME (top left), MAIN MENU (top
+               right), under it TUTORIAL PANEL and SKIP TUTORIAL (switched off: PauseMenu shows them only in the
+               tutorial, 1/12/2026), the settings' KEY BINDINGS, CONTROLS and DISPLAY tabs (made by the title screen's
+               own builder, TitleSceneBuilder.MakeSettingsTabs, so they look and work the same: KeyBindingMenu,
+               ControlsMenu, DisplayMenu) and a hint at the bottom.
+         SavePrefab is also called by Tools > World > Build Tutorial Scene (only the prefab: the scenes' copies follow).
          An EventSystem is added to a scene that has none (the buttons need one).
 Requirement: PauseMenuBuilder.cs x-> PauseMenu.cs, TitleSceneBuilder.cs, UIBuildHelper.cs, MenuOrder.cs
+             PauseMenuBuilder.cs <-x TutorialSceneBuilder.cs
 */
 
 using System.Collections.Generic;
@@ -52,7 +55,7 @@ public static class PauseMenuBuilder
         List<string> scenes = GameScenes();
         bool exists = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) != null;
         if (!EditorUtility.DisplayDialog(ToolName,
-                "This makes the pause menu (Esc while playing):\n\n" +
+                "This makes the pause menu (P or Esc while playing):\n\n" +
                 "- KEY BINDINGS (the same list as the title screen's Settings)\n" +
                 "- CONTROLS: Mouse sensitivity (1 - 10) and Invert mouse\n" +
                 "- RESUME and MAIN MENU; the game stops while it's open\n\n" +
@@ -69,7 +72,7 @@ public static class PauseMenuBuilder
         if (before.Length > 0) EditorSceneManager.RestoreSceneManagerSetup(before);
 
         Debug.Log(ToolName + ": " + PrefabPath + " made; " + (done.Count > 0 ? string.Join(" ", done) : "no game scene in Build Settings " +
-                  "(drag PauseCanvas into your scene)") + " Test: Play GameScene and press Esc.");
+                  "(drag PauseCanvas into your scene)") + " Test: Play GameScene and press P.");
     }
 
     // ===== My methods =====
@@ -90,7 +93,7 @@ public static class PauseMenuBuilder
     }
 
     // Builds the pause menu and saves it as the prefab (the same file each time, so the scenes' copies stay linked).
-    static GameObject SavePrefab()
+    internal static GameObject SavePrefab()
     {
         MakeFolders(PrefabFolder);
         GameObject root = new GameObject("PauseCanvas", typeof(RectTransform));
@@ -124,9 +127,17 @@ public static class PauseMenuBuilder
             Button menu = TitleSceneBuilder.MakeButton(content.transform, "MainMenuButton", "MAIN MENU", new Vector2(250f, 64f), 26f, 8, false, false);
             TitleSceneBuilder.Place(menu.gameObject, new Vector2(1f, 1f), new Vector2(-165f, -72f), new Vector2(250f, 64f));
 
+            // The tutorial's buttons (PauseMenu shows them only in the tutorial scene).
+            Button tutorialPanel = TitleSceneBuilder.MakeButton(content.transform, "TutorialPanelButton", "TUTORIAL PANEL", new Vector2(250f, 56f), 21f, 8, false, false);
+            TitleSceneBuilder.Place(tutorialPanel.gameObject, new Vector2(1f, 1f), new Vector2(-165f, -150f), new Vector2(250f, 56f));
+            tutorialPanel.gameObject.SetActive(false);
+            Button tutorialFinish = TitleSceneBuilder.MakeButton(content.transform, "TutorialFinishButton", "SKIP TUTORIAL", new Vector2(250f, 56f), 21f, 8, false, false);
+            TitleSceneBuilder.Place(tutorialFinish.gameObject, new Vector2(1f, 1f), new Vector2(-165f, -218f), new Vector2(250f, 56f));
+            tutorialFinish.gameObject.SetActive(false);
+
             TitleSceneBuilder.MakeSettingsTabs(content.transform, false);   // KEY BINDINGS, CONTROLS and DISPLAY, like the title screen
 
-            TextMeshProUGUI hint = TitleSceneBuilder.MakeText(content.transform, "PauseHint", "Esc: back to the game",
+            TextMeshProUGUI hint = TitleSceneBuilder.MakeText(content.transform, "PauseHint", "P or Esc: back to the game",
                                                               22f, TitleSceneBuilder.Dim, TextAlignmentOptions.Center);
             TitleSceneBuilder.Place(hint.gameObject, new Vector2(0.5f, 0f), new Vector2(0f, 38f), new Vector2(800f, 36f));
 

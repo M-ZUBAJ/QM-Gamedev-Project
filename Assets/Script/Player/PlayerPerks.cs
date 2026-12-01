@@ -30,7 +30,7 @@ Purpose: Remembers which perks the player has, in the order they were gained, an
 Requirement: PlayerPerks.cs x-> PerkData.cs, ChestTier.cs
              PlayerPerks.cs o-> PlayerHealth.cs, PlayerStamina.cs, PlayerController.cs, PlayerFireball.cs, PerkEffects.cs
              PlayerPerks.cs <-x HUDBuilder.cs, IconArt.cs, InventoryUIBuilder.cs, PerkBar.cs, PerkChest.cs, PerkEffects.cs, PerkManager.cs, PerkRules.cs
-             PlayerPerks.cs <-o PlayerInfoPage.cs
+             PlayerPerks.cs <-o PlayerInfoPage.cs, TutorialGoals.cs
 */
 
 using System.Collections.Generic;

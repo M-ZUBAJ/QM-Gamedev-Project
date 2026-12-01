@@ -1,6 +1,6 @@
 /*
 First Date: 7/11/2026
-Date: 9/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: Drag this script onto a row with a child named "Options" that holds the option Buttons side by side
         (a Horizontal Layout Group), e.g. Day length: Short / Normal / Long. Tools > UI > Build Main Title Scene makes them.
@@ -11,6 +11,9 @@ Unity Editor: Optional: a child of Options named "Highlight" (an Image with a La
 Purpose: Options where exactly one is picked (like radio buttons). Clicking one picks it: the highlight glides to it
          with a little overshoot and takes that option's color, and the picked text turns dark to read on it.
          Other scripts read Picked, pick from code with Pick(...) and hear about clicks with Changed.
+         Picked in the same frame the row is switched on (before Unity has laid out its options), the highlight doesn't
+         glide but snaps into place once the layout is known; a glide follows its option if the layout moves it
+         (1/12/2026: coming back from the tutorial, every highlight stopped between two options).
 Requirement: ChoiceRow.cs x-> UITween.cs
              ChoiceRow.cs <-x NewGamePanel.cs, TitleSceneBuilder.cs
 */
@@ -82,7 +85,9 @@ public class ChoiceRow : MonoBehaviour
         if (!snapPending || highlight == null) return;
         snapPending = false;
 
-        // The options' places may not be worked out yet on their first frame: do it now.
+        // The options' places may not be worked out yet on their first frame: do it now (every canvas first, so a row
+        // that its parents lay out counts too).
+        Canvas.ForceUpdateCanvases();
         LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)highlight.parent);
         if (Target(picked, out float x, out float width)) Place(x, width, ColorOf(picked));
     }
@@ -102,8 +107,8 @@ public class ChoiceRow : MonoBehaviour
             if (labels[j] != null) labels[j].color = j == picked ? pickedTextColor : normalTextColor;
         }
 
-        if (moved && isActiveAndEnabled) Glide(i);
-        else snapPending = true;
+        if (moved && isActiveAndEnabled && !snapPending) Glide(i);
+        else snapPending = true;   // just switched on: the options may not be laid out yet, so it snaps there in LateUpdate
 
         if (notify) Changed?.Invoke(i);
     }
@@ -123,6 +128,11 @@ public class ChoiceRow : MonoBehaviour
         Color toColor = ColorOf(i);
         UITween.Run(this, 0.35f, UITween.Ease.OutBack, t =>
         {
+            if (Target(i, out float nowX, out float nowWidth))   // follows the option if the layout moves it meanwhile
+            {
+                toX = nowX;
+                toWidth = nowWidth;
+            }
             Place(Mathf.LerpUnclamped(fromX, toX, t), Mathf.LerpUnclamped(fromWidth, toWidth, t),
                   Color.Lerp(fromColor, toColor, Mathf.Clamp01(t)));
             float punch = 1f + 0.12f * Mathf.Sin(Mathf.Clamp01(t) * Mathf.PI);   // swells a little on the way

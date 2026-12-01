@@ -1,11 +1,13 @@
 # HUD Setup
 
 The HUD is what stays on screen while playing: the crosshair in the middle, the health / hunger / stamina bars in the
-top left, the player's perks along the top, the day, time and coins in the top right, and a prompt under the
-crosshair while you look at a perk chest ("E Open chest (coin) 2").
+top left, the player's perks along the top, the day, time and coins in the top right, a prompt under the
+crosshair while you look at a perk chest ("E Open chest (coin) 2"), and (1/12/2026) red screen edges that flash when the
+player is hurt and pulse like a heartbeat while health is low.
 
 ```
 HUDCanvas
+  HurtScreen                          the whole screen, first = behind everything (HurtScreen: red edges when hurt)
   Crosshair                           middle (aiming mark, turns green on an item)
   ChestPrompt                         under the crosshair: Pill > Key (KeyText), Label, CoinIcon, Price (ChestPrompt)
   HealthBar   (Background, Fill, Frame)   top left
@@ -32,6 +34,10 @@ HUDCanvas
 3. Save the scene (**Ctrl + S**).
 
 Use it any time the HUD was deleted or broken: everything comes back connected.
+
+**Only the hurt flash** (1/12/2026): menu **Tools > UI > Add Hurt Screen To HUD** puts the HurtScreen into the existing
+`HUDCanvas.prefab` (replacing an older one) and changes nothing else; every scene's HUD (GameScene, the new world, the
+tutorial) follows the prefab. It also draws `Assets/UI/HUD/HurtVignette.png` (only if it isn't there yet).
 
 ## What else the scene needs
 
@@ -104,6 +110,20 @@ stay. When the player **dies, every perk is lost** (the boosts are undone) and t
 In Edit mode all boxes stay visible so you can arrange them. Test: Play, Player > PlayerPerks **⋮** >
 **Test: Add Random Perk**; then PlayerHealth **⋮** > **Test: Die** and the boxes disappear.
 
+### Hurt flash (HurtScreen)
+
+- **When hurt:** the screen's edges flash red and fade (**Fade Seconds** 0.7). A bigger hit flashes stronger: the
+  smallest hit at **Small Hit** (0.35), a hit taking **Big Hit Share** (a quarter) of the max health or more at full
+  strength. Armor makes hits smaller, so their flash too.
+- **Starving** takes a little health every frame: it's added up to **Smallest Damage** (1) before it flashes, so it
+  shows as a soft flash about every second, not a flicker.
+- **Low health:** under **Low Health Share** (a quarter) the edges pulse like a heartbeat (**Beats Per Minute** 70,
+  up to 1.6 times faster and **Low Health Strength** 0.45 near death).
+- A change of the max health (a perk, Night Power at night, the reset after dying) isn't a hit: no flash. It runs on
+  real time, so a flash also fades while the game is paused.
+- The color is **Flash Color** (the picture is white, the color tints it). Test: Play, Player > PlayerHealth **⋮** >
+  **Test: Take Damage**.
+
 ## By hand (instead of the tool)
 
 1. Hierarchy > right click > **UI > Canvas**, name it **HUDCanvas**. Canvas Scaler: **Scale With Screen Size**,
@@ -145,7 +165,10 @@ In Edit mode all boxes stay visible so you can arrange them. Test: Play, Player 
    (TextMeshPro bottom right, gold, bold) and **Label** (TextMeshPro, switched off). Switch PerkIcons off. Drag it into
    **Perks > PerkBar > Icon Row** (or keep the name PerkIcons: PerkBar finds it). Then fill the Player's
    **PlayerPerks > Icons** with a picture for each perk.
-10. Drag HUDCanvas into `Assets/Prefabs/UI/HUD` to make it a prefab. Save the scene.
+10. **HurtScreen**: right click HUDCanvas > UI > Image, drag it to the TOP of HUDCanvas's children (so it's drawn
+    behind the rest), Anchor Presets: stretch both ways (Alt + click the bottom-right square), Source Image
+    `Assets/UI/HUD/HurtVignette.png`, untick Raycast Target, Add Component > **HurtScreen**.
+11. Drag HUDCanvas into `Assets/Prefabs/UI/HUD` to make it a prefab. Save the scene.
 
 ## If something doesn't work
 
@@ -159,4 +182,6 @@ In Edit mode all boxes stay visible so you can arrange them. Test: Play, Player 
 | No prompt at a chest | Look straight at it from closer than its Interaction Range (3 m, first person). The HUD needs **ChestPrompt** (rebuild the HUD). |
 | Bars don't move | The Player needs PlayerHealth / PlayerHunger / PlayerStamina. |
 | Text is invisible | Window > TextMeshPro > **Import TMP Essential Resources**. |
+| No red flash when hurt | The HUD has no HurtScreen yet: **Tools > UI > Add Hurt Screen To HUD**. |
+| The red edges flicker while starving | Raise HurtScreen's **Smallest Damage** (health lost in tiny bits is added up to it first). |
 | The time never changes | GameRules > **Do Daylight Cycle** is off (time stopped). |

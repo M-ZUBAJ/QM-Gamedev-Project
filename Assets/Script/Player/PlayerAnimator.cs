@@ -1,6 +1,6 @@
 /*
 First Date: 10/11/2026
-Date: 22/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: The character model under the Player. Tools > Player > Add Character Model puts it there, already set up.
         By hand: put a Humanoid character on the Player as a child, give its Animator the PlayerCharacter controller
@@ -8,7 +8,7 @@ Use by: The character model under the Player. Tools > Player > Add Character Mod
 Unity Editor: Facing picks how the body turns (see its tooltip). The other numbers can be changed while playing.
               To change the look (clothes, armor, hair, beard), open Assets/Prefabs/Player/PlayerCharacter.prefab and
               switch its parts on or off (e.g. Armors > Plate1 > PlateSet1_Helmet).
-              Testing: Play, then walk, sprint (Left Shift), jump (Space) and press F5 (first person: only the shadow
+              Testing: Play, then walk, sprint (Left Shift), jump (Space) and press V (first person: only the shadow
               shows). On the Player's PlayerHealth, the ⋮ menu > "Test: Take Damage" makes the body flinch and
               "Test: Die" makes it fall down until the respawn.
 Purpose: Makes the player's character move like the player: it stands, runs (forwards, backwards and sideways),
@@ -116,7 +116,7 @@ public class PlayerAnimator : MonoBehaviour
     [SerializeField] float flinchMinDamage = 5f;
 
     [Header("First person")]
-    [Tooltip("In first person (F5) hide the body but keep its shadow, so the camera doesn't see the inside of the head.")]
+    [Tooltip("In first person (V) hide the body but keep its shadow, so the camera doesn't see the inside of the head.")]
     [SerializeField] bool shadowOnlyInFirstPerson = true;
 
     static readonly int MoveX = Animator.StringToHash(MoveXName);

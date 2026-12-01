@@ -1,6 +1,6 @@
 /*
 First Date: 5/10/2026
-Date: 23/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: Hierarchy: select PlayerSphere > Add Component > BlueprintPlacer (only one, on the player).
 Unity Editor: Nothing to connect: the build menu (B) starts it with BlueprintPlacer.Begin(buildingData).
@@ -15,8 +15,8 @@ Purpose: Moves a new blueprint with the crosshair until the player puts it down.
          Left click = place, middle click = switch between Snap and Surface (keys set in KeyBindings), mouse
          wheel = turn it. Since 23/11/2026 (build mode): after placing one, the next one of the same building follows
          the crosshair straight away, turned the same way (Keep Building), so a row of walls or traps is quick to
-         build; right click = back to the build menu (BuildMenu opens again: BackToMenuRequested); B (BuildMenu) or
-         Esc = stop building. Esc then doesn't also open the pause menu (it asks JustStopped).
+         build; right click = back to the build menu (BuildMenu opens again: BackToMenuRequested); B (BuildMenu), Esc
+         or the pause key (P) = stop building. That key then doesn't also open the pause menu (it asks JustStopped).
          An upgrade (a Building Data with Upgrade Of, e.g. the Iron Bear Trap) sits exactly on the placed building of
          that kind nearest the crosshair (within Upgrade Reach) and shows green; building it replaces that one (its
          recipe is only the extra). With none near the crosshair it's red, and a click says so at the bottom left
@@ -169,7 +169,7 @@ public class BlueprintPlacer : MonoBehaviour
         // Esc (or the browser freeing the mouse, which it does on Esc) stops building. Not while another menu is
         // open on top: then Esc is that menu's.
         if (!MenuState.AnyOpen && !menuWasOpen &&
-            (Input.GetKeyDown(KeyBindings.UnlockCursor) || (wasLocked && Cursor.lockState != CursorLockMode.Locked)))
+            (KeyBindings.BackPressed() || (wasLocked && Cursor.lockState != CursorLockMode.Locked)))   // Esc or P
         {
             Cancel();
             return;

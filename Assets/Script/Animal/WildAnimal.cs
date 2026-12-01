@@ -1,6 +1,6 @@
 /*
 First Date: 12/11/2026
-Date: 20/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: The top object of a wild animal, e.g. DeerNode. Tools > World > Build Wild Animal puts it there, set up.
         By hand: drag it onto the animal's top object (the one with its collider). The Animator on a child needs a
@@ -13,8 +13,10 @@ Purpose: A shy wild animal. It grazes and walks around its home, and runs away w
          inside the world's barrier (WorldBarrier), and plays idle / walk / run on its Animator by itself. Once the
          player is far enough away it calms down and that spot becomes its new home. It moves itself (no physics), so
          walls never get pushed and it never tips over.
+         Stand Still (static, 1/12/2026): set by the tutorial's practice map (TutorialMap), every animal stays where it
+         was put, grazing, so hunting is easy to practise; it can still be hit and hunted.
 Requirement: WildAnimal.cs o-> Animator (Unity), ResourceNode.cs, PlayerController.cs, PlayerHealth.cs, WorldBarrier.cs
-             WildAnimal.cs <-x DeathEffectBuilder.cs, NewWorldBuilder.cs, WildAnimalBuilder.cs, WorldSpawnSetup.cs
+             WildAnimal.cs <-x DeathEffectBuilder.cs, NewWorldBuilder.cs, TutorialMap.cs, WildAnimalBuilder.cs, WorldSpawnSetup.cs
 */
 
 using UnityEngine;
@@ -82,6 +84,10 @@ public class WildAnimal : MonoBehaviour
     static readonly float[] Detours = { 30f, -30f, 60f, -60f, 90f, -90f, 125f, -125f, 160f, -160f };
     static readonly RaycastHit[] hits = new RaycastHit[16];   // shared by all animals, so looking ahead makes no garbage
 
+    // True = every animal stands still where it is (grazing, not walking or running away). The tutorial's practice map
+    // sets it (TutorialMap, 1/12/2026), so its deer are easy to hunt; they can still be hit and hunted.
+    public static bool StandStill;
+
     enum Mood { Grazing, Walking, Fleeing }
 
     Mood mood = Mood.Grazing;
@@ -143,6 +149,7 @@ public class WildAnimal : MonoBehaviour
     {
         float dt = Time.deltaTime;
         if (dt <= 0f) return;   // the game is paused (e.g. the victory screen stops time)
+        if (StandStill) return; // the tutorial's deer stay where they were put (their Animator stays on grazing)
 
         Decide();
         if (Time.time >= nextLook)

@@ -23,7 +23,7 @@ What you will get:
     one of the same building follows your crosshair, turned the same way, so a row of walls or traps is quick.
     (BlueprintPlacer's **Keep Building**; untick it to stop after each one.)
   - **Right click** = back to the build menu, to pick something else
-  - **B** or **Esc** = stop building (Esc doesn't open the pause menu then)
+  - **B**, **Esc** or **P** (the pause key) = stop building (the pause menu doesn't open then)
   - **Mouse wheel** = turn it. **Snap** mode: 90° per step. **Surface** mode: to the next fixed direction,
     lined up with the world (BlueprintPlacer's **Directions**: 4, 8, 16 or 32; 16 = every 22.5°)
   - **Middle click** = switch between **Snap** (the start mode) and **Surface**

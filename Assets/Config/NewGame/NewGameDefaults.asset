@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   daysToWin: 5
   winTime: 0
-  dayLengthMinutes: 10
+  dayLengthMinutes: 5
   startTime: 0.5
   dawnStart: 0.23
   morningStart: 0.3

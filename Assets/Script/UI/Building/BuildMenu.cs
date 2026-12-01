@@ -1,6 +1,6 @@
 /*
 First Date: 7/10/2026
-Date: 23/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: Drag this script onto BuildMenuCanvas (NOT onto BuildWindow itself: a hidden object can't listen for keys).
         Tools > UI > Build Build Menu UI makes all of it for you.
@@ -11,9 +11,9 @@ Unity Editor: Window = BuildWindow. List = the object the building buttons go in
               Build Category: "Building", "Traps") and BuildWindow > Info (the info box: InfoTitle, InfoText, InfoStats).
               Testing: Play, press B (the Build key, set in KeyBindings), click a tab, rest the mouse on a building for
               1 second (its info box shows), click it, place it with left click (the next one follows: keep placing),
-              right click = back to this menu, B or Esc = stop.
+              right click = back to this menu, B, Esc or P = stop.
               Full steps: Docs/Build Menu Setup.md
-Purpose: The build menu. B opens / closes it (Esc also closes it). It shows one button per building,
+Purpose: The build menu. B opens / closes it (Esc or the pause key P also closes it). It shows one button per building,
          with its picture, name and recipe, and since 23/11/2026:
          - tabs: All, Building, Traps (each Building Data's Category); the picked tab is gold, an empty one faded;
            the pick stays while the game runs;
@@ -26,6 +26,7 @@ Purpose: The build menu. B opens / closes it (Esc also closes it). It shows one 
          It also closes by itself when every menu is told to close (MenuState.CloseAll, e.g. the player died).
 Requirement: BuildMenu.cs x-> BuildingButton.cs, BuildingData.cs, BlueprintPlacer.cs, KeyBindings.cs, MenuState.cs
              BuildMenu.cs <-x BuildMenuUIBuilder.cs, GearPageBuilder.cs, TrapBuilder.cs
+             BuildMenu.cs <-o TutorialGoals.cs
 */
 
 using System.Collections.Generic;
@@ -104,7 +105,7 @@ public class BuildMenu : MonoBehaviour
             if (BlueprintPlacer.IsPlacing) BlueprintPlacer.CancelPlacing();   // B while building = stop building
             else SetOpen(!isOpen);
         }
-        else if (isOpen && Input.GetKeyDown(KeyBindings.UnlockCursor))
+        else if (isOpen && KeyBindings.BackPressed())   // Esc or the pause key (P)
         {
             SetOpen(false);   // Esc closes it too
         }

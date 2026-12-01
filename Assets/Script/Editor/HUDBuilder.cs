@@ -1,16 +1,20 @@
 /*
 First Date: 18/10/2026
-Date: 19/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: Nothing to set up. It's an Editor tool (it's in an "Editor" folder, so it is not part of the game).
-Unity Editor: Open the scene you want it in, then menu Tools > UI > Build HUD.
+Unity Editor: Menu Tools > UI > Add Hurt Screen To HUD (1/12/2026): only puts the HurtScreen into the existing
+              HUDCanvas.prefab (every scene's HUD follows), nothing else changes.
+              Open the scene you want it in, then menu Tools > UI > Build HUD.
               It makes Assets/Prefabs/UI/HUD/HUDCanvas.prefab and puts it in the open scene, everything connected.
               If the prefab or a HUDCanvas in the scene already exists, it asks before replacing it
               (use it to bring the HUD back if it was deleted or broken). Undo (Ctrl + Z) works in the scene.
               To change sizes, positions or colors for every future build, edit the numbers in Fields below.
               Needs TMP Essentials (it tells you if they are missing). Hand-made steps: Docs/HUD Setup.md
 Purpose: Builds the whole HUD in one click, the same as the one first made by hand, plus the top-right counters:
-         HUDCanvas > Crosshair (middle)
+         HUDCanvas > HurtScreen (1/12/2026, first = behind everything: the red edges that flash when the player is
+                     hurt and pulse while health is low; HurtScreen + IconArt's HurtVignette.png)
+                   > Crosshair (middle)
                    > ChestPrompt (under the crosshair: "E  Open chest  (coin) 2" while looking at a perk chest)
                    > HealthBar, HungerBar, StaminaBar (top left; each Background + Fill + Frame, with StatBar)
                    > TopRight > DayText (DayCounter), TimeText (TimeCounter), CoinCounter (Pill > Icon + Text)
@@ -18,7 +22,7 @@ Purpose: Builds the whole HUD in one click, the same as the one first made by ha
                    > PerkIcons > PerkIcon1 (the perks as icons, shown instead while GameRules > Perk Icons is on;
                                 saved switched off, PerkBar switches it on)
          The coin and the round boxes are pictures drawn by IconArt (Assets/UI/Common).
-Requirement: HUDBuilder.cs x-> UIBuildHelper.cs, StatBar.cs, Crosshair.cs, DayCounter.cs, TimeCounter.cs, CoinCounter.cs, ChestPrompt.cs, PerkBar.cs, PlayerPerks.cs, IconArt.cs, MenuOrder.cs
+Requirement: HUDBuilder.cs x-> UIBuildHelper.cs, HurtScreen.cs, StatBar.cs, Crosshair.cs, DayCounter.cs, TimeCounter.cs, CoinCounter.cs, ChestPrompt.cs, PerkBar.cs, PlayerPerks.cs, IconArt.cs, MenuOrder.cs
 */
 
 using TMPro;
@@ -51,6 +55,7 @@ public static class HUDBuilder
     // Where the prefab goes. If you move it, the tool still finds it by name (FindPrefabPath).
     static string CanvasPath => FindPrefabPath("Assets/Prefabs/UI/HUD/HUDCanvas.prefab");
     const string CanvasName = "HUDCanvas";
+    const string HurtScreenName = "HurtScreen";
     const int SortingOrder = 0;   // the bottom layer: menus (10+) and the death page draw over it
 
     // The art (same as the hand-made HUD). Missing files only leave that picture empty.
@@ -138,13 +143,59 @@ public static class HUDBuilder
         Debug.Log("HUD built: " + CanvasPath + " (in the scene too). Save the scene (Ctrl + S).");
     }
 
+    // Puts the red hurt flash into the existing HUDCanvas.prefab (replacing an older one), without building the rest of
+    // the HUD again: every scene's HUDCanvas follows the prefab.
+    [MenuItem("Tools/UI/Add Hurt Screen To HUD", false, MenuOrder.AddHurtScreen)]
+    static void AddHurtScreen()
+    {
+        string path = CanvasPath;
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null)
+        {
+            EditorUtility.DisplayDialog("Add Hurt Screen To HUD", "There's no " + path + " yet: run Tools > UI > Build HUD " +
+                                        "(it has the hurt screen).", "OK");
+            return;
+        }
+        GameObject root = PrefabUtility.LoadPrefabContents(path);
+        try
+        {
+            Transform old = root.transform.Find(HurtScreenName);
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            MakeHurtScreen(root.transform);
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+        Debug.Log("Add Hurt Screen To HUD: HurtScreen put into " + path + ". Test: Play, select the Player, PlayerHealth ⋮ > " +
+                  "Test: Take Damage.");
+        EditorUtility.DisplayDialog("Add Hurt Screen To HUD", "Done: the HUD's edges now flash red when the player is hurt, " +
+                                    "and pulse while health is low.\n\nTest: Play, select the Player, PlayerHealth ⋮ > Test: " +
+                                    "Take Damage.", "OK");
+    }
+
     // ===== My methods =====
+
+    // The red edges (HurtScreen): a full-screen picture, the first child so the bars and the hotbar draw over it.
+    static void MakeHurtScreen(Transform canvas)
+    {
+        GameObject go = NewUI(HurtScreenName, canvas);
+        Stretch(go, 0f, 0f, 0f, 0f);
+        go.transform.SetAsFirstSibling();
+        Image image = go.AddComponent<Image>();
+        image.sprite = IconArt.HurtVignette();
+        image.color = new Color(0.85f, 0.04f, 0.04f, 0f);
+        image.raycastTarget = false;
+        image.enabled = false;   // HurtScreen shows it when the player is hurt
+        go.AddComponent<HurtScreen>();
+    }
 
     static GameObject MakeCanvas()
     {
         GameObject canvas = NewCanvas(CanvasName, SortingOrder);
         canvas.GetComponent<CanvasScaler>().matchWidthOrHeight = 0f;   // same as the hand-made HUD: follow the width
 
+        MakeHurtScreen(canvas.transform);   // first: everything else draws over it
         MakeCrosshair(canvas.transform);
         MakeChestPrompt(canvas.transform);
         foreach (Bar bar in Bars) MakeBar(bar, canvas.transform);

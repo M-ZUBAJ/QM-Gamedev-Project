@@ -1,21 +1,22 @@
 /*
 First Date: 29/9/2026
-Date: 23/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: Drag this script onto the Main Camera, then drag the Player sphere into the "Player" slot.
 Unity Editor: Third Person Distance = how far behind the ball the camera stays after F5 (it can be changed while
               playing).
 Purpose: Move the mouse to turn the camera.
-         Press F5 to switch between third person (orbit around the ball) and first person (view from the ball).
-         Press Esc to show the cursor again, click in the Game view to hide it. With a pause menu in the scene
-         (PauseMenu), Esc opens that instead (it frees the mouse while it's open).
+         Press V to switch between third person (orbit around the ball) and first person (view from the ball) (F5 until
+         1/12/2026: in the web build F5 reloads the page).
+         Press Esc (or P) to show the cursor again, click in the Game view to hide it. With a pause menu in the scene
+         (PauseMenu), P opens that instead (it frees the mouse while it's open).
          (These keys can be changed in KeyBindings.)
          The player's mouse settings (Settings > CONTROLS, title screen or Esc menu; MouseSettings) change how it turns:
          the speed is Sensitivity x the player's choice (5 of 1 - 10 = as set here), and Invert mouse turns up / down.
 Requirement: CameraController.cs x-> KeyBindings.cs, MenuState.cs, MouseSettings.cs
              CameraController.cs o-> PauseMenu.cs
-             CameraController.cs <-x FirstPersonHandsBuilder.cs
-             CameraController.cs <-o BowShooter.cs, FirstPersonHands.cs, HeldItemView.cs, PlayerAnimator.cs, ToolInHand.cs
+             CameraController.cs <-x FirstPersonHandsBuilder.cs, TutorialSceneBuilder.cs
+             CameraController.cs <-o BowShooter.cs, FirstPersonHands.cs, HeldItemView.cs, PlayerAnimator.cs, ToolInHand.cs, TutorialGoals.cs
 */
  
 using UnityEngine;
@@ -164,7 +165,7 @@ public class CameraController : MonoBehaviour
  
     bool EscapePressed()
     {
-        return Input.GetKeyDown(KeyBindings.UnlockCursor);
+        return KeyBindings.BackPressed();   // Esc or the pause key (P)
     }
  
     bool ClickPressed()

@@ -1,6 +1,6 @@
 /*
 First Date: 2/10/2026
-Date: 21/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: Create an empty GameObject called "KeyBindings" in the scene and add this script.
         The keys in the Inspector are the DEFAULT keys. The player can change them in game
@@ -18,7 +18,10 @@ Purpose: One place to change every key in the game.
          Grab (F) picks up an item lying on the ground (ItemGrabber); Interact (E) opens a chest and picks berries from
          a bush (Marko's PerkChest and Turki's ResourceNode read it since 21/11/2026: before, each had its own E, and
          Interact sat unused on the right mouse button, so the key page couldn't show or change E).
-Requirement: KeyBindings.cs <-x BlueprintPlacer.cs, BowShooter.cs, BuildMenu.cs, CameraController.cs, ChestPrompt.cs, CraftingMenu.cs, FullscreenKeys.cs, HotbarSelector.cs, InventoryWindow.cs, ItemConsumer.cs, ItemGrabber.cs, KeyBindingMenu.cs, NewGameDefaultsSync.cs, ObjectLevitator.cs, PauseMenu.cs, PerkChest.cs, PlayerController.cs, PlayerGlide.cs, PlayerJump.cs, ResourceNode.cs, TitleSceneBuilder.cs
+         Since 1/12/2026 Change view is V (was F5) and the pause menu P (was Esc): in the web build F5 reloads the page
+         and Esc belongs to the browser (it frees the mouse). Esc still closes menus and the pause menu (BackPressed),
+         and in the web build losing the mouse still opens the pause menu (PauseMenu).
+Requirement: KeyBindings.cs <-x BlueprintPlacer.cs, BowShooter.cs, BuildMenu.cs, CameraController.cs, ChestPrompt.cs, CraftingMenu.cs, FullscreenKeys.cs, HotbarSelector.cs, InventoryWindow.cs, ItemConsumer.cs, ItemGrabber.cs, KeyBindingMenu.cs, NewGameDefaultsSync.cs, ObjectLevitator.cs, PauseMenu.cs, PerkChest.cs, PlayerController.cs, PlayerGlide.cs, PlayerJump.cs, ResourceNode.cs, TitleSceneBuilder.cs, TutorialGoals.cs, TutorialPanel.cs
 */
 
 using UnityEngine;
@@ -120,13 +123,16 @@ public class KeyBindings : MonoBehaviour
     [Tooltip("Switch between Snap (lock onto built floors / walls / roofs) and Surface placement while placing. Mouse2 = middle mouse button.")]
     [SerializeField] KeyCode autoPlace = KeyCode.Mouse2;
 
+    // Both renamed on 1/12/2026 (were toggleView = F5 and unlockCursor = Esc), so every scene starts from the new keys
+    // instead of the value it had saved.
     [Header("Camera (default keys)")]
-    [Tooltip("Switch between first and third person.")]
-    [SerializeField] KeyCode toggleView = KeyCode.F5;
+    [Tooltip("Switch between first and third person. V, not F5: in the web build F5 reloads the page.")]
+    [SerializeField] KeyCode changeViewKey = KeyCode.V;
 
-    [Tooltip("Open the pause menu (it shows the cursor; KEY BINDINGS and CONTROLS can be changed there). In a scene " +
-             "without a pause menu: just show the cursor (stop aiming).")]
-    [SerializeField] KeyCode unlockCursor = KeyCode.Escape;
+    [Tooltip("Open and close the pause menu (it shows the cursor; KEY BINDINGS and CONTROLS can be changed there). P, " +
+             "not Esc: in the web build Esc belongs to the browser (it frees the mouse). Esc still closes it, and any " +
+             "other menu. In a scene without a pause menu: just show the cursor (stop aiming).")]
+    [SerializeField] KeyCode pauseKey = KeyCode.P;
 
     [Tooltip("Hide the cursor again (start aiming). Mouse0 = left mouse button.")]
     [SerializeField] KeyCode lockCursor = KeyCode.Mouse0;
@@ -146,9 +152,10 @@ public class KeyBindings : MonoBehaviour
     static KeyBindings instance;   // the one KeyBindings in the scene
 
     // Which version of the saved keys the computer has. 2 (21/11/2026): Interact moved from the right mouse button
-    // (where it did nothing) to E, so an Interact saved before is forgotten once (LoadKeys).
+    // (where it did nothing) to E, so an Interact saved before is forgotten once (LoadKeys). 3 (1/12/2026): Change view
+    // F5 -> V and Pause menu Esc -> P: a saved F5 / Esc is forgotten once (a key the player picked themselves stays).
     const string VersionName = "Key_Version";
-    const int SaveVersion = 2;
+    const int SaveVersion = 3;
 
     // The keys being used right now (default or chosen by the player), one per KeyAction.
     KeyCode[] keys;
@@ -183,9 +190,18 @@ public class KeyBindings : MonoBehaviour
     public static KeyCode CancelBuilding => Get(KeyAction.CancelBuilding);
     public static KeyCode AutoPlace      => Get(KeyAction.AutoPlace);
     public static KeyCode ToggleView     => Get(KeyAction.ToggleView);
-    public static KeyCode UnlockCursor   => Get(KeyAction.UnlockCursor);
+    public static KeyCode UnlockCursor   => Get(KeyAction.UnlockCursor);   // the pause menu's key (P)
+    public static KeyCode Pause          => Get(KeyAction.UnlockCursor);   // the same key, by its job
     public static KeyCode LockCursor     => Get(KeyAction.LockCursor);
     public static KeyCode Fullscreen     => Get(KeyAction.Fullscreen);
+
+    // True in the frame Esc or the pause key (P) is pressed: closes a menu, the pause menu, or stops building. Esc keeps
+    // working for that when the pause key is something else (in the web build the browser takes Esc only while the
+    // mouse is locked, i.e. while playing, not while a menu is open).
+    public static bool BackPressed()
+    {
+        return Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(Pause);
+    }
 
     // The key for hotbar slot i (0 = first slot). Wrong numbers give KeyCode.None.
     public static KeyCode HotbarKey(int i)
@@ -309,9 +325,12 @@ public class KeyBindings : MonoBehaviour
     // Uses the saved key for each action, or the default key if nothing was saved yet.
     void LoadKeys()
     {
-        if (PlayerPrefs.GetInt(VersionName, 1) < SaveVersion)
+        int version = PlayerPrefs.GetInt(VersionName, 1);
+        if (version < SaveVersion)
         {
-            PlayerPrefs.DeleteKey(SaveName(KeyAction.Interact));   // the old right-click Interact: E (the default) instead
+            if (version < 2) PlayerPrefs.DeleteKey(SaveName(KeyAction.Interact));   // the old right-click Interact: E (the default) instead
+            ForgetIfStill(KeyAction.ToggleView, KeyCode.F5);        // the old Change view: V (the default) instead
+            ForgetIfStill(KeyAction.UnlockCursor, KeyCode.Escape);  // the old Pause menu: P (the default) instead
             PlayerPrefs.SetInt(VersionName, SaveVersion);
             PlayerPrefs.Save();
         }
@@ -326,6 +345,13 @@ public class KeyBindings : MonoBehaviour
             inspectorKeys[i] = DefaultKey(action);
             keys[i] = (KeyCode)PlayerPrefs.GetInt(SaveName(action), (int)inspectorKeys[i]);
         }
+    }
+
+    // Forgets a saved key that is still the old default (so the new default is used); a key the player picked stays.
+    static void ForgetIfStill(KeyAction action, KeyCode oldDefault)
+    {
+        string saved = SaveName(action);
+        if (PlayerPrefs.HasKey(saved) && PlayerPrefs.GetInt(saved) == (int)oldDefault) PlayerPrefs.DeleteKey(saved);
     }
 
     // Writes every key to PlayerPrefs (stored on the computer, kept after the game closes).
@@ -373,8 +399,8 @@ public class KeyBindings : MonoBehaviour
             case KeyAction.PlaceBuilding:  return placeBuilding;
             case KeyAction.CancelBuilding: return cancelBuilding;
             case KeyAction.AutoPlace:      return autoPlace;
-            case KeyAction.ToggleView:     return toggleView;
-            case KeyAction.UnlockCursor:   return unlockCursor;
+            case KeyAction.ToggleView:     return changeViewKey;
+            case KeyAction.UnlockCursor:   return pauseKey;
             case KeyAction.LockCursor:     return lockCursor;
             case KeyAction.Fullscreen:     return fullscreen;
         }

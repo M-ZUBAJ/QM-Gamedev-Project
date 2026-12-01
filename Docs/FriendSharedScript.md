@@ -257,7 +257,11 @@ The inventory's **Crafting** tab (`InventoryCanvas > InventoryWindow > Pages > C
 | What the player aims at | `Crosshair.Target` (a GameObject, or null) and `Crosshair.HitPoint` |
 | Is a menu open (don't attack / dodge then) | `MenuState.AnyOpen` |
 | Read keys | `Input.GetKeyDown(KeyBindings.Swing)` (Swing = left mouse, free for attacking) |
-| Is the game paused (Esc menu) | `PauseMenu.IsOpen` (Tony's, 21/11/2026, guide `Docs/Pause Menu Setup.md`): time is stopped (`Time.timeScale = 0`) and `MenuState.AnyOpen` is true, so a script that already skips its input while a menu is open needs nothing more. Something timed with `Time.unscaledTime` keeps running while paused: use `Time.time` / `Time.deltaTime` for game things |
+| A menu's "close" key | `KeyBindings.BackPressed()` (Tony's, 1/12/2026) = Esc or the pause key (P) was pressed this frame. Use it instead of `Input.GetKeyDown(KeyCode.Escape)`: in the web build the browser takes Esc for itself (it frees the mouse), so P must close menus too. `KeyBindings.Pause` = the pause key alone |
+| The keys that changed (1/12/2026) | Change view = **V** (was F5: in the web build F5 reloads the page), Pause menu = **P** (was Esc; Esc still works). Read them through `KeyBindings.ToggleView` / `KeyBindings.Pause`, never a fixed key |
+| Is this the tutorial | `TutorialGoals.Active` (Tony's, 1/12/2026, guide `Docs/Tutorial Setup.md`): true only in TutorialScene. There it's always day, no monsters come, and everything used up grows back after 30 s |
+| The red hurt flash | Nothing to call: Tony's `HurtScreen` (on the HUD, 1/12/2026) flashes the screen's edges red whenever the player's health goes down, however it happens (`PlayerHealth.TakeDamage` from your monsters, falling, starving), stronger for bigger hits, and pulses while health is low. Guide: `Docs/HUD Setup.md` |
+| Is the game paused (the pause menu, P) | `PauseMenu.IsOpen` (Tony's, 21/11/2026, guide `Docs/Pause Menu Setup.md`): time is stopped (`Time.timeScale = 0`) and `MenuState.AnyOpen` is true, so a script that already skips its input while a menu is open needs nothing more. Something timed with `Time.unscaledTime` keeps running while paused: use `Time.time` / `Time.deltaTime` for game things |
 | The player's mouse settings | `MouseSettings.Sensitivity` (1 - 10, 5 = normal), `MouseSettings.Multiplier` (= Sensitivity / 5), `MouseSettings.InvertY`, event `MouseSettings.Changed` (Tony's, saved in PlayerPrefs; set on Settings > CONTROLS, title screen or Esc menu). The camera already uses them |
 | Your PlayerCombat with a bow (changed) | One `[Tony] added` line in your `Update()` (22/11/2026, log `Docs/TonyEditMate/Marko/22-11-2026 Bow Shoots Instead Of Punching.md`): `if (ToolRules.BowInHand) return;` With the Wooden Bow in the hand a left click no longer punches: Tony's `BowShooter` draws (hold) and shoots (let go) an arrow, and the arrow (`ArrowProjectile`) hurts the enemy where it lands through your `EnemyCombat.TakeDamage` (your dodge and coins still count; arrows hurt a turtle in its shell, like your fireball). Guide `Docs/Bow Setup.md` |
 | Damage numbers on hits | Already done for every hit of the player (21/11/2026): your PlayerCombat's hits go through Tony's `PunchEffect.Hit`, the fireball and Thorns through `PerkEffects`, and they pop the damage the hit really did (white, or big orange "CRITICAL 24!"). Your files aren't changed for it. A new way of hurting something: `DamageNumbers.Show(point, damage, critical, creature)` (it checks the player's DISPLAY settings itself; see `DamageNumbers` in section 3) |
@@ -573,6 +577,7 @@ animations. Its settings (Flee Distance, Run Speed, Wander Radius...) are in the
 | Member | What it is |
 |---|---|
 | `const string SpeedName`, `AnimSpeedName` | its Animator's floats: `Speed` (0 = standing, 1 = walking, 2 = running) and `AnimSpeed` |
+| `static bool StandStill` | (1/12/2026) true = every animal stays where it was put, grazing (the tutorial's TutorialMap sets it, so its deer are easy to hunt). They can still be hit and hunted |
 
 Built by **Tools > World > Build Wild Animal** (any ithappy animal; the deer by default). Guide: `Docs/Animal Setup.md`.
 It never walks out through a `WorldBarrier`.
@@ -876,6 +881,9 @@ The choices are put into the game by themselves when GameScene loads (before any
 | `bool? StartWithAllTools`, `bool? StartWithAllArmor` | the TESTING ticks "Start with all tools" / "Start with all armor" (already given to GameRules Tool Test / Armor Test) |
 | `int? StartCoins` | (22/11/2026) Starting coins (already given to Marko's PlayerCoins with `SetStartCoins`) |
 
+The tutorial (TutorialScene, a scene with `TutorialGoals`, 1/12/2026) keeps its own settings: GameSetup puts nothing
+into it.
+
 ### Menu effects you can reuse (title screen)
 
 | Script | Drag it onto | What it does |
@@ -913,6 +921,26 @@ Get them: BuildingData = a `public BuildingData wall;` field with the file dragg
 | `BlueprintPlacer.BackToMenuRequested` (static event) | right click while building: the build menu opens again |
 | `BlueprintPlacer.JustStopped` (static) | building stopped this frame or the last (Esc stops build mode; the pause menu waits) |
 | `BuiltPiece` (on every building the player built) | `Data` (its BuildingData), `Type`; `BuiltPiece.All` = every built piece in the scene |
+
+### The tutorial: TutorialMap, TutorialPanel, TutorialGoals (Tony's, 1/12/2026)
+
+The title screen's **TUTORIAL** loads `Assets/Scenes/TutorialScene.unity` (made by **Tools > World > Build Tutorial
+Scene** from the new world). Guide: `Docs/Tutorial Setup.md`. Nothing in your scripts has to change for it: your chests,
+berry bushes, deer, trees, rocks and the crafting list work there as in the game. What you can use:
+
+| Member | What it is |
+|---|---|
+| `TutorialGoals.Active` (static) | true in the tutorial (e.g. to skip something there) |
+| `TutorialGoals.Completed` (static) | every tutorial goal is done |
+| `TutorialGoals.GoToNewGame()` (static) | leave the tutorial: the title screen opens on its NEW GAME page |
+| `TutorialPanel.ShowAgain()`, `TutorialPanel.IsOpen` (static) | open the scene's pages again (the tutorial's, or How to play in the old and new world: the pause menu's TUTORIAL PANEL / HOW TO PLAY does), and whether they're open (the game is stopped then) |
+| `TutorialPanel.Exists`, `TutorialPanel.ShowAtStart` (static) | the scene has pages; How to play opens when a game starts (the player's tick box) |
+| `GameSetup.StartCount` (static) | how many times START GAME was pressed this session (How to play opens once per start) |
+| `TutorialMap.Current` (static), `.RegrowSeconds` | the practice map (on the World Generator); used-up things grow back after this many seconds |
+| `TutorialNavigator` (on TutorialCanvas) | the gold marker: where to go for the next goal. It finds trees / rocks / ores / deer by your `ResourceNode`'s Drop Item, chests by `PerkChest.IsOpened`, so new resources work with it by themselves |
+
+In the tutorial a thing you add to a chunk the normal way (a scatter rule) grows back too once it's destroyed, because
+the World Generator remembers every placed thing.
 
 ---
 

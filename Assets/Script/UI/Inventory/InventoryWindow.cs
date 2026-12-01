@@ -1,11 +1,12 @@
 /*
 First Date: 7/10/2026
-Date: 10/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: Drag this script onto InventoryCanvas (NOT onto InventoryWindow itself: a hidden object can't listen for keys).
 Unity Editor: Drag InventoryWindow (the child that holds the tabs and pages) into "Window".
               The hotbar should NOT be inside InventoryWindow, so it stays on screen when the inventory is closed.
-              Testing: press Play, then Tab (the Inventory key, set in KeyBindings). Esc also closes it.
+              Testing: press Play, then Tab (the Inventory key, set in KeyBindings). Esc or P (the pause key) also
+              closes it.
               Full steps: Docs/Inventory Setup.md
 Purpose: Opens and closes the inventory window.
          Open: the mouse cursor shows (to click slots and tabs) and the camera stops turning.
@@ -13,6 +14,7 @@ Purpose: Opens and closes the inventory window.
          It also closes by itself when every menu is told to close (MenuState.CloseAll, e.g. the player died).
 Requirement: InventoryWindow.cs x-> KeyBindings.cs, MenuState.cs
              InventoryWindow.cs <-x CraftingMenu.cs, InventoryUIBuilder.cs
+             InventoryWindow.cs <-o TutorialGoals.cs
 */
 
 using UnityEngine;
@@ -41,7 +43,7 @@ public class InventoryWindow : MonoBehaviour
         if (MenuState.OthersOpen(this) || MenuState.KeysCaptured) return;
 
         if (Input.GetKeyDown(KeyBindings.Inventory)) SetOpen(!isOpen);
-        else if (isOpen && Input.GetKeyDown(KeyBindings.UnlockCursor)) SetOpen(false);   // Esc closes it too
+        else if (isOpen && KeyBindings.BackPressed()) SetOpen(false);   // Esc (or the pause key, P) closes it too
     }
 
     void OnEnable()

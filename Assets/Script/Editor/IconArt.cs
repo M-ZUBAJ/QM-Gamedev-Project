@@ -1,6 +1,6 @@
 /*
 First Date: 19/11/2026
-Date: 22/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: Nothing to set up. It's an Editor tool (it's in an "Editor" folder, so it is not part of the game).
 Unity Editor: Not used directly. Tools > UI > Build HUD and Tools > UI > Build Perk Panel use it for their pictures.
@@ -40,11 +40,15 @@ Purpose: Draws the small game pictures in code and saves them as PNG sprites, so
                                               victory page; drawn 256 pixels big because it's shown big)
            Assets/UI/GameEnd/Rays.png         soft white light rays from the middle (behind the trophy, tinted gold; the
                                               victory page turns them slowly)
+           Assets/UI/Tutorial/NavPin.png      a gold map pin (the tutorial's marker: where to go for the next goal)
+           Assets/UI/Tutorial/NavArrow.png    a gold arrow head pointing up (turned toward a place off the screen)
+           Assets/UI/HUD/HurtVignette.png     white, clear in the middle and solid at the edges and corners (HurtScreen
+                                              tints it red and flashes it when the player is hurt; 256 px, stretched)
          Each pixel is the average of 4 x 4 points, so the edges come out smooth, not jagged.
          GivePerkIcons puts the perk pictures in the player's PlayerPerks (its Icons list), for the HUD's perk icons
          and the Info tab. ForPerk gives each perk kind (Marko's ChestPerkType) its picture.
 Requirement: IconArt.cs x-> UIBuildHelper.cs, UIFXSprites.cs, PlayerPerks.cs, ArmorStats.cs, PerkData.cs
-             IconArt.cs <-x BowBuilder.cs, CraftingMenuBuilder.cs, DeathScreenBuilder.cs, GameEndUIBuilder.cs, GearPageBuilder.cs, HUDBuilder.cs, InventoryUIBuilder.cs, LootChestBuilder.cs, PerkPanelBuilder.cs, PerkRollBuilder.cs
+             IconArt.cs <-x BowBuilder.cs, CraftingMenuBuilder.cs, DeathScreenBuilder.cs, GameEndUIBuilder.cs, GearPageBuilder.cs, HUDBuilder.cs, InventoryUIBuilder.cs, LootChestBuilder.cs, PerkPanelBuilder.cs, PerkRollBuilder.cs, TutorialUIBuilder.cs
 */
 
 using System.IO;
@@ -61,6 +65,8 @@ public static class IconArt
     public const string ArmorFolder = "Assets/UI/Armor";
     public const string BowFolder = "Assets/UI/Bow";
     public const string GameEndFolder = "Assets/UI/GameEnd";
+    public const string TutorialFolder = "Assets/UI/Tutorial";
+    public const string HudFolder = "Assets/UI/HUD";
 
     const int IconSize = 128;    // pixels: sharp up to about 128 pixels on screen
     const int BigSize = 256;     // the victory page's trophy and rays: shown big
@@ -128,6 +134,11 @@ public static class IconArt
     static readonly Vector2[] RecoveryHead = ArrowHead(305f);       // Arrow Recovery's green arrow head, turning toward the shot
     static readonly Vector2[] CupStar = StarPoints(5, 0.2f, 0.085f);  // the star on the trophy's cup
     const int RayCount = 12;                                          // the light rays behind the trophy
+    static readonly Vector2[] PinTip = { new Vector2(-0.45f, 0.06f), new Vector2(0.45f, 0.06f), new Vector2(0f, -0.88f) };
+    static readonly Vector2[] NavArrowShape =   // an arrow head pointing up, notched at the back
+    {
+        new Vector2(0f, 0.85f), new Vector2(0.72f, -0.5f), new Vector2(0f, -0.18f), new Vector2(-0.72f, -0.5f),
+    };
 
     // ===== My methods =====
 
@@ -166,6 +177,9 @@ public static class IconArt
     public static Sprite DrawRing() => Save(BowFolder + "/DrawRing.png", () => Draw(IconSize, RingPaint), Vector4.zero);
     public static Sprite Trophy() => Save(GameEndFolder + "/Trophy.png", () => Draw(BigSize, TrophyPaint), Vector4.zero);
     public static Sprite Rays() => Save(GameEndFolder + "/Rays.png", () => Draw(BigSize, RaysPaint), Vector4.zero);
+    public static Sprite NavPin() => Save(TutorialFolder + "/NavPin.png", () => Draw(IconSize, PinPaint), Vector4.zero);
+    public static Sprite NavArrow() => Save(TutorialFolder + "/NavArrow.png", () => Draw(IconSize, NavArrowPaint), Vector4.zero);
+    public static Sprite HurtVignette() => Save(HudFolder + "/HurtVignette.png", () => Draw(BigSize, HurtVignettePaint), Vector4.zero);
 
     // A white outline of an armor piece, shown faintly in an empty slot on the Gear page (tinted by the slot).
     public static Sprite ArmorSlotIcon(ArmorSlot slot) =>
@@ -270,6 +284,26 @@ public static class IconArt
         bool arrow = InPolygon(x / 0.6f, (y + 0.02f) / 0.6f, UpArrow);   // the Jump arrow, smaller, in the middle
         return arrow ? Over(c, Color.white) : c;
     }
+
+    // The tutorial's map pin (TutorialNavigator: where to go for the next goal): gold, a dark hole in its round top, its
+    // tip at the bottom middle (the place it marks).
+    static Color PinPaint(float x, float y)
+    {
+        Color c = Icon(x, y, InPin, new Color(0.85f, 0.55f, 0.05f), new Color(1f, 0.88f, 0.35f), new Color(0.4f, 0.24f, 0.02f));
+        if (Circle(x, y - 0.3f, 0.2f)) c = Over(c, new Color(0.3f, 0.17f, 0.02f));   // the hole
+        return c;
+    }
+
+    // White: clear in the middle, more and more solid toward the edges, solid in the corners (HurtScreen tints it red).
+    static Color HurtVignettePaint(float x, float y)
+    {
+        float r = Mathf.Sqrt(x * x + y * y);   // 0 = the middle, 1 = the middle of an edge, 1.41 = a corner
+        return new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1.3f, r)));
+    }
+
+    // A gold arrow head pointing up: TutorialNavigator turns it toward a place that's off the screen.
+    static Color NavArrowPaint(float x, float y) =>
+        Icon(x, y, (px, py) => InPolygon(px, py, NavArrowShape), new Color(0.85f, 0.55f, 0.05f), new Color(1f, 0.88f, 0.35f), new Color(0.4f, 0.24f, 0.02f));
 
     // White inside a box with round corners (the whole picture), clear outside the corners.
     static Color BoxPaint(float x, float y)
@@ -548,6 +582,9 @@ public static class IconArt
 
     // A circle of radius r, where dx / dy = how far the point is from its middle.
     static bool Circle(float dx, float dy, float r) => dx * dx + dy * dy <= r * r;
+
+    // A map pin: a round top and a point at the bottom.
+    static bool InPin(float x, float y) => Circle(x, y - 0.3f, 0.52f) || InPolygon(x, y, PinTip);
 
     // The heart curve (x² + y² - 1)³ - x² y³ <= 0, sized to fit the picture.
     static bool InHeart(float x, float y)

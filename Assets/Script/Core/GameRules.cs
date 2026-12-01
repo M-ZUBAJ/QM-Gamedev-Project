@@ -44,7 +44,7 @@ Purpose: On / off rules for the world, like Minecraft's /gamerule.
          - PauseGame (default on): the Esc pause menu stops the game while it's open (monsters, the sun, hunger); off =
            the game goes on behind it (PauseMenu reads it each time it opens). The New Game page has a tick box for it.
          Adding a rule = new GameRule entry + bool field + a case in Get and Set + static property.
-Requirement: GameRules.cs <-x ArmorTestKit.cs, AutoCollector.cs, ChestTier.cs, DaylightCycle.cs, GameRulesEditor.cs, GameSetup.cs, HeldItemUI.cs, ItemDropper.cs, ItemIconRules.cs, NewGameDefaultsSync.cs, NotificationFeed.cs, PauseMenu.cs, PerkBar.cs, SlotUI.cs, ToolTestKit.cs
+Requirement: GameRules.cs <-x ArmorTestKit.cs, AutoCollector.cs, ChestTier.cs, DaylightCycle.cs, GameRulesEditor.cs, GameSetup.cs, HeldItemUI.cs, ItemDropper.cs, ItemIconRules.cs, NewGameDefaultsSync.cs, NotificationFeed.cs, PauseMenu.cs, PerkBar.cs, SlotUI.cs, ToolTestKit.cs, TutorialSceneBuilder.cs
 */
 
 using UnityEngine;

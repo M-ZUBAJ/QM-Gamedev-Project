@@ -1,6 +1,6 @@
 /*
 First Date: 7/11/2026
-Date: 9/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: Nothing to set up (code only, no component). The menu effects (ButtonFX, CascadeIn, TitleMenu...) use it.
 Unity Editor: Nothing to set. TitleMenu's Animation Speed sets UITween.Speed (2 = every menu animation twice as fast,
@@ -10,7 +10,9 @@ Purpose: A tiny animation helper: moves, scales, fades or recolors something smo
          while the game is paused (Time.timeScale = 0). Example:
            UITween.Run(this, 0.4f, UITween.Ease.OutBack, t => box.localScale = Vector3.one * t);
          Each animation is a coroutine on the script that starts it: switching that object off stops it.
-Requirement: UITween.cs <-x ArmorPicker.cs, ButtonFX.cs, CascadeIn.cs, ChoiceRow.cs, DeathScreen.cs, DropdownUnfold.cs, IncomingMessage.cs, KeyBindingMenu.cs, NewGamePanel.cs, PauseMenu.cs, PerkPanelInfo.cs, PerkRollUI.cs, PulseFX.cs, ScreenFader.cs, SliderRow.cs, StepperRow.cs, TabFX.cs, TitleBackground.cs, TitleMenu.cs, TitleSceneBuilder.cs, TitleTextFX.cs, TogglePop.cs, UISparks.cs, VictoryScreen.cs
+         If the thing being animated is destroyed before its animation ends (e.g. a list line removed), the shortcuts
+         (Fade, Color, Scale, Move) just stop changing it (since 1/12/2026: it used to be a MissingReferenceException).
+Requirement: UITween.cs <-x ArmorPicker.cs, ButtonFX.cs, CascadeIn.cs, ChoiceRow.cs, DeathScreen.cs, DropdownUnfold.cs, IncomingMessage.cs, KeyBindingMenu.cs, NewGamePanel.cs, PauseMenu.cs, PerkPanelInfo.cs, PerkRollUI.cs, PulseFX.cs, ScreenFader.cs, SliderRow.cs, StepperRow.cs, TabFX.cs, TitleBackground.cs, TitleMenu.cs, TitleSceneBuilder.cs, TitleTextFX.cs, TogglePop.cs, TutorialGoals.cs, TutorialPanel.cs, UISparks.cs, VictoryScreen.cs
 */
 
 using System;
@@ -81,7 +83,7 @@ public static class UITween
                                  Ease ease = Ease.OutCubic, float delay = 0f, Action done = null)
     {
         float from = group.alpha;
-        return Run(owner, seconds, ease, t => group.alpha = Mathf.LerpUnclamped(from, to, t), done, delay);
+        return Run(owner, seconds, ease, t => { if (group != null) group.alpha = Mathf.LerpUnclamped(from, to, t); }, done, delay);
     }
 
     // Recolors a picture or text (also its see-through amount).
@@ -89,7 +91,7 @@ public static class UITween
                                   Ease ease = Ease.OutCubic, float delay = 0f, Action done = null)
     {
         Color from = graphic.color;
-        return Run(owner, seconds, ease, t => graphic.color = UnityEngine.Color.LerpUnclamped(from, to, t), done, delay);
+        return Run(owner, seconds, ease, t => { if (graphic != null) graphic.color = UnityEngine.Color.LerpUnclamped(from, to, t); }, done, delay);
     }
 
     // Scales something to "to" (1 = normal size).
@@ -97,7 +99,7 @@ public static class UITween
                                   Ease ease = Ease.OutBack, float delay = 0f, Action done = null)
     {
         Vector3 from = target.localScale;
-        return Run(owner, seconds, ease, t => target.localScale = Vector3.LerpUnclamped(from, to, t), done, delay);
+        return Run(owner, seconds, ease, t => { if (target != null) target.localScale = Vector3.LerpUnclamped(from, to, t); }, done, delay);
     }
 
     // Moves a UI object to "to" (its Pos X / Pos Y in the Inspector).
@@ -105,7 +107,7 @@ public static class UITween
                                  Ease ease = Ease.OutCubic, float delay = 0f, Action done = null)
     {
         Vector2 from = target.anchoredPosition;
-        return Run(owner, seconds, ease, t => target.anchoredPosition = Vector2.LerpUnclamped(from, to, t), done, delay);
+        return Run(owner, seconds, ease, t => { if (target != null) target.anchoredPosition = Vector2.LerpUnclamped(from, to, t); }, done, delay);
     }
 
     // How far along an animation is (0 - 1, can go past 1 for overshoot) at time t (0 - 1).

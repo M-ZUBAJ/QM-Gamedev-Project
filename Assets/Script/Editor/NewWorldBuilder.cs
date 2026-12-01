@@ -1,6 +1,6 @@
 /*
 First Date: 20/11/2026
-Date: 23/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: Nothing to set up. It's an Editor tool (it's in an "Editor" folder, so it is not part of the game).
 Unity Editor: Menu Tools > World > Build New World Scene (it asks first). Run it again whenever GameScene changes
@@ -31,7 +31,8 @@ Purpose: Makes the "New world" of the title screen's NEW GAME page: Assets/Scene
              rules in this scene: Hill Rocks (stone rocks on the rocky hills), Sandstone Rocks (the desert's hard
              sandstone, DesertBuilder), and for the snow (SnowBuilder) the snowy conifers (Trees: Snow Pine...), Snow
              Rocks and the snow's chests: copies of the desert's chest rules on the snow texture with more boxes (40
-             common, 20 rare, 8 epic, 4 legendary; the desert has 30, 12, 4, 2). It loses the rules that put plain stone
+             common, 20 rare, 8 epic, 4 legendary; the desert has 30, 12, 4, 2) and berry bushes (1/12/2026: Snow Berry
+             Bushes, a copy of his Berry Bushes rule on the snow texture, 60). It loses the rules that put plain stone
              rocks on the sand (his Desert Rocks; GameScene keeps it) and has no terrain of its own: the World Generator
              switches it off and uses its rules chunk by chunk as the land is made;
            - the desert's content first (Tools > World > Build Desert Content: Gold, GoldNode, SandstoneNode, the
@@ -49,6 +50,7 @@ Purpose: Makes the "New world" of the title screen's NEW GAME page: Assets/Scene
              2023.1 bug UUM-25114 (fixed only in later Unity versions): a terrain made from nothing while the game runs
              gets the wrong grass shader in a built game, so its grass showed as green squares in the web build.
 Requirement: NewWorldBuilder.cs x-> WorldGenerator.cs, RockCaveBuilder.cs, DesertBuilder.cs, SnowBuilder.cs, GrasslandTreeBuilder.cs, SkyLightingSetup.cs, ObjectScatter.cs, AnimalSpawner.cs, PlayerController.cs, ResourceNode.cs, PerkChest.cs, ItemPickup.cs, WildAnimal.cs, WorldBarrier.cs, ViewDistance.cs, UIBuildHelper.cs, MenuOrder.cs
+             NewWorldBuilder.cs <-x TutorialSceneBuilder.cs
 */
 
 using System.Collections.Generic;
@@ -76,6 +78,9 @@ public static class NewWorldBuilder
     const string SnowTreeRule = "Trees: ";            // + the look, e.g. "Trees: Snow Pine" (like the grassland's tree rules)
     const int SnowTrees = 480;                        // snowy conifers for every Rules Area of snow, shared out by the looks
     const string ChestGroup = "Chests";               // every box keeps Min Spacing from every other box
+    const string BerryRule = "Berry Bushes";          // Sanyam's grassland berry bushes (copied for the snow)
+    const string SnowBerryRule = "Snow Berry Bushes"; // berry bushes on the snow (1/12/2026)
+    const int SnowBerries = 60;                       // for every Rules Area of snow (the grassland's rule has 150)
 
     // The snow's chest rules: a copy of the desert's rule, its name and count for the snow. More (and more of the better
     // boxes) than the desert's 30 / 12 / 4 / 2: the snow is the farthest and best place.
@@ -520,7 +525,44 @@ public static class NewWorldBuilder
         }
         if (snow.snowStone != null && AddRule(rules, SnowRockRule, snow.snowStone, 40, snowLayer, 0.6f, 30f, 14f, 0.8f, 1.5f))
             added.Add(SnowRockRule + " 40");
+        if (AddSnowBerries(rules, snowLayer)) added.Add(SnowBerryRule + " " + SnowBerries);
         return added.Count > 0 ? " + snow: " + string.Join(", ", added) : "";
+    }
+
+    // Berry bushes in the snow too (1/12/2026, Tony): a copy of the grassland's Berry Bushes rule (its bush, height,
+    // spacing and slope) right behind it, on the snow texture, with the snow's own count. Only if no rule has that name
+    // yet and there is a Berry Bushes rule to copy. True = added.
+    static bool AddSnowBerries(SerializedProperty rules, int snowLayer)
+    {
+        if (snowLayer < 0 || FindRule(rules, SnowBerryRule) >= 0) return false;
+        int source = FindRule(rules, BerryRule);
+        if (source < 0) return false;
+        rules.InsertArrayElementAtIndex(source);   // the copy lands right behind its source
+        SerializedProperty rule = rules.GetArrayElementAtIndex(source + 1);
+        rule.FindPropertyRelative("name").stringValue = SnowBerryRule;
+        rule.FindPropertyRelative("count").intValue = SnowBerries;
+        rule.FindPropertyRelative("terrainLayer").intValue = snowLayer;
+        return true;
+    }
+
+    // Adds the Snow Berry Bushes rule to an open new world scene (ProceduralGenerateScene) without building it again.
+    // Tools > World > Build Tutorial Scene calls it before it copies that scene. Marks the scene changed (save it).
+    // Returns a sentence for the Console.
+    public static string AddSnowBerries(Scene scene)
+    {
+        ObjectScatter scatter = Find<ObjectScatter>(scene);
+        WorldGenerator generator = Find<WorldGenerator>(scene);
+        if (scatter == null || generator == null) return "no ObjectScatter / World Generator in " + scene.name + ": no snow berries";
+        int snowLayer = new SerializedObject(generator).FindProperty("snowLayer").intValue;
+        SerializedObject so = new SerializedObject(scatter);   // the names in quotes must match ObjectScatter's fields
+        SerializedProperty rules = so.FindProperty("rules");
+        if (FindRule(rules, SnowBerryRule) >= 0) return scene.name + " already has " + SnowBerryRule;
+        if (!AddSnowBerries(rules, snowLayer))
+            return snowLayer < 0 ? "the World Generator has no snow texture: no snow berries"
+                                 : "no \"" + BerryRule + "\" rule to copy: no snow berries";
+        so.ApplyModifiedPropertiesWithoutUndo();
+        EditorSceneManager.MarkSceneDirty(scene);
+        return SnowBerryRule + " added to " + scene.name + " (" + SnowBerries + ", on the snow)";
     }
 
     // The last box rule in the list (the snow's chest rules go right behind it), or null when there's none.

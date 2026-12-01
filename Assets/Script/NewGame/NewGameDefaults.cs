@@ -1,6 +1,6 @@
 /*
 First Date: 7/11/2026
-Date: 22/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: This is an ASSET (Assets/Config/NewGame/NewGameDefaults.asset), not a script you put on an object.
         Tools > UI > Build Main Title Scene makes it; the New Game page (NewGamePanel) reads it.
@@ -11,6 +11,7 @@ Purpose: The game as it is right now = the New Game page's defaults: days to win
          day length, start time and the parts of the day (DaylightCycle), the night monsters (EnemySpawner: on / off
          and the seconds between them on nights 1 - 5), hunger speed (PlayerHunger), starting coins (PlayerCoins), the
          death / pickup / message rules and the Tool Test, Armor Test and New Chests rules (GameRules).
+         Day length: 5 minutes since 1/12/2026 (was 10), so the page's Short / Normal / Long = 2:30, 5 and 10 minutes.
          Keeping them in an asset lets the title scene show them without loading GameScene.
 Requirement: NewGameDefaults.cs x-> VictoryScreen.cs, GameSetup.cs
              NewGameDefaults.cs <-x NewGameDefaultsSync.cs, NewGamePanel.cs, TitleSceneBuilder.cs
@@ -27,7 +28,7 @@ public class NewGameDefaults : ScriptableObject
 
     [Header("World (the sun's DaylightCycle)")]
     [Tooltip("Real minutes in one full day + night.")]
-    [SerializeField] float dayLengthMinutes = 10f;
+    [SerializeField] float dayLengthMinutes = 5f;   // 10 until 1/12/2026
     [Tooltip("Time Of Day the game starts at: 0 = midnight, 0.5 = midday.")]
     [SerializeField] float startTime = 0.3f;
     [SerializeField] float dawnStart = 0.23f;

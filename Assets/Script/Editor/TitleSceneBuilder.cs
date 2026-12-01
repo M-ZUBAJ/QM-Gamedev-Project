@@ -1,6 +1,6 @@
 /*
 First Date: 7/11/2026
-Date: 22/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: Nothing to set up. It's an Editor tool (it's in an "Editor" folder, so it is not part of the game).
 Unity Editor: Menu Tools > UI > Build Main Title Scene. It asks to save the open scene first, and asks before replacing
@@ -18,6 +18,10 @@ Purpose: Builds the whole title screen in one click:
            BackgroundCanvas (TitleBackground: the cycling sky and stars) + Embers (a Particle System rising in front)
            TitleCanvas (TitleMenu) > Vignette, Pages > TitlePage / NewGamePage (NewGamePanel) / SettingsPage,
                                      FX > Shockwave, IntroBlack
+         The title page's buttons: TUTORIAL (1/12/2026, above PLAY: the practice map, Tools > World > Build Tutorial
+         Scene), PLAY, SETTINGS, QUIT. AddTutorialButton puts TUTORIAL into an existing TitleCanvas.prefab without
+         building the scene again (Build Tutorial Scene calls it), and renames its rule "Pause menu (Esc) pauses the
+         game" to "Pause menu (P)..." (the pause key since 1/12/2026).
          The New Game page's WORLD section starts with Map: Old world (GameScene) / New world (ProceduralGenerateScene,
          a new random world every game: Tools > World > Build New World Scene makes it).
          Its TESTING section: Start with all tools, Start with all armor, and Old chests / New chests (the two loot
@@ -35,7 +39,7 @@ Purpose: Builds the whole title screen in one click:
          MakeSettingsTabs (the tab bar and pages) and its small helpers are shared with PauseMenuBuilder, so the Esc
          pause menu's KEY BINDINGS and CONTROLS look and work the same.
 Requirement: TitleSceneBuilder.cs x-> UIBuildHelper.cs, MenuOrder.cs, SliderRow.cs, ControlsMenu.cs, MouseSettings.cs, DisplayMenu.cs, NewGameDefaultsSync.cs, NewGameDefaults.cs, UIFXSprites.cs, UITween.cs, TitleMenu.cs, TitleBackground.cs, TitleTextFX.cs, ButtonFX.cs, CascadeIn.cs, PulseFX.cs, TabFX.cs, TabGroup.cs, ChoiceRow.cs, StepperRow.cs, TogglePop.cs, DropdownUnfold.cs, NewGamePanel.cs, KeyBindingMenu.cs, IncomingMessage.cs, KeyBindings.cs
-             TitleSceneBuilder.cs <-x PauseMenuBuilder.cs
+             TitleSceneBuilder.cs <-x PauseMenuBuilder.cs, TutorialSceneBuilder.cs, TutorialUIBuilder.cs
 */
 
 using System.Collections.Generic;
@@ -408,7 +412,7 @@ public static class TitleSceneBuilder
         Place(subtitle.gameObject, new Vector2(0.5f, 1f), new Vector2(0f, -350f), new Vector2(1400f, 60f));
 
         GameObject column = NewUI("Buttons", page);
-        Place(column, new Vector2(0.5f, 0.5f), new Vector2(0f, -130f), new Vector2(440f, 340f));
+        Place(column, new Vector2(0.5f, 0.5f), new Vector2(0f, ButtonsY), new Vector2(440f, ButtonsHeight));
         VerticalLayoutGroup v = column.AddComponent<VerticalLayoutGroup>();
         v.spacing = 24f;
         v.childAlignment = TextAnchor.UpperCenter;
@@ -417,6 +421,7 @@ public static class TitleSceneBuilder
         CascadeIn cascade = column.AddComponent<CascadeIn>();
         SetCascade(cascade, new Vector2(0f, -70f), 0.1f, 0.55f, UITween.Ease.OutBack);
 
+        MakeButton(column.transform, TutorialButtonName, "TUTORIAL", new Vector2(420f, 92f), 42f);
         MakeButton(column.transform, "PlayButton", "PLAY", new Vector2(420f, 92f), 42f);
         MakeButton(column.transform, "SettingsButton", "SETTINGS", new Vector2(420f, 92f), 42f);
         MakeButton(column.transform, "QuitButton", "QUIT", new Vector2(420f, 92f), 42f);
@@ -986,6 +991,72 @@ public static class TitleSceneBuilder
         return button;
     }
 
+    // The title page's button column: TUTORIAL, PLAY, SETTINGS and QUIT (4 x 92 px + 3 x 24 px spacing = 440).
+    const string TutorialButtonName = "TutorialButton";
+    const float ButtonsY = -160f;        // its middle, below the screen's middle (was -130 with 3 buttons)
+    const float ButtonsHeight = 460f;    // was 340 with 3 buttons
+
+    // The NEW GAME page's pause rule (RULES, right).
+    const string PauseRuleText = "Pause menu (P) pauses the game";
+    const string OldPauseRuleText = "Pause menu (Esc) pauses the game";   // before 1/12/2026 (Esc was the pause key)
+
+    // Puts a TUTORIAL button above PLAY in the existing TitleCanvas.prefab (a copy of PLAY, so it looks the same), and
+    // makes the button column taller for it, and gives the NEW GAME page's pause rule its new key (P). Nothing happens
+    // if both are done already. Returns what it did.
+    public static string AddTutorialButton()
+    {
+        string path = PrefabPath;
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) return "no " + path + " yet (Tools > UI > Build Main Title Scene)";
+        GameObject root = PrefabUtility.LoadPrefabContents(path);
+        try
+        {
+            bool changed = false;
+            foreach (TMP_Text text in root.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (text.text != OldPauseRuleText) continue;
+                text.text = PauseRuleText;
+                changed = true;
+            }
+
+            string result;
+            Transform column = FindDeepChild(root.transform, "Buttons");
+            Transform play = column != null ? column.Find("PlayButton") : null;
+            if (play == null) result = "the title menu has no Buttons > PlayButton (Tools > UI > Build Main Title Scene)";
+            else if (column.Find(TutorialButtonName) != null) result = "the title screen already has its TUTORIAL button";
+            else
+            {
+                GameObject copy = Object.Instantiate(play.gameObject, column);
+                copy.name = TutorialButtonName;
+                copy.transform.SetSiblingIndex(play.GetSiblingIndex());   // right above PLAY
+                TMP_Text label = copy.transform.Find("Label") != null ? copy.transform.Find("Label").GetComponent<TMP_Text>() : null;
+                if (label != null) label.text = "TUTORIAL";
+                RectTransform box = (RectTransform)column;
+                box.sizeDelta = new Vector2(box.sizeDelta.x, ButtonsHeight);
+                box.anchoredPosition = new Vector2(box.anchoredPosition.x, ButtonsY);
+                changed = true;
+                result = "TUTORIAL button added above PLAY in " + path;
+            }
+            if (changed) PrefabUtility.SaveAsPrefabAsset(root, path);
+            return result;
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+    }
+
+    // A child (or grandchild...) with this name, or null.
+    static Transform FindDeepChild(Transform parent, string childName)
+    {
+        foreach (Transform child in parent)
+        {
+            if (child.name == childName) return child;
+            Transform found = FindDeepChild(child, childName);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
     // A settings tab button (TabGroup colors its box: amber when open, dark when not).
     static Button MakeTab(Transform parent, string objectName, string label)
     {
@@ -1294,7 +1365,7 @@ public static class TitleSceneBuilder
     // Old chests / New chests (GameRules New Chests). Side by side because the panel has no room for another row (its
     // rows fill it to 2 px).
     // Two rule tick boxes side by side in one row (the panel's rows are full): Show "+3 Wood" messages, and Pause menu
-    // (Esc) pauses the game (GameRules > Pause Game, on by default).
+    // (P) pauses the game (GameRules > Pause Game, on by default; Esc until 1/12/2026).
     static void MakeRulesPairRow(Transform parent)
     {
         GameObject pair = NewUI("RulesPairRow", parent);
@@ -1305,7 +1376,7 @@ public static class TitleSceneBuilder
         h.childControlWidth = h.childControlHeight = true;
         h.childForceExpandWidth = h.childForceExpandHeight = true;   // two equal halves
         MakeToggleRow(pair.transform, "MessagesRow", "Show \"+3 Wood\" messages", 430f);
-        MakeToggleRow(pair.transform, "PauseRow", "Pause menu (Esc) pauses the game", 430f);
+        MakeToggleRow(pair.transform, "PauseRow", PauseRuleText, 430f);
     }
 
     static void MakeTestingRow(Transform parent)

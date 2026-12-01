@@ -11,7 +11,7 @@
     bow's **arrows** (since 22/11/2026, at the spot they hit; a critical only on a fully drawn shot), and **Thorns**
     (the damage a monster takes back when it hits you). A hit that does nothing (a turtle in its shell:
     "BLOCKED!", a dodge) shows no number.
-- **Settings > DISPLAY** (the title screen) and the **DISPLAY** tab of the **Esc pause menu**:
+- **Settings > DISPLAY** (the title screen) and the **DISPLAY** tab of the **pause menu** (P, or Esc):
   - **SCREEN > Fullscreen:** the game fills the monitor. **Alt + Enter** or **F11** switch it anywhere in the game
     too (F11 can be changed on KEY BINDINGS: GAME > Fullscreen). In the web build the browser leaves fullscreen on
     **Esc**; the tick follows what the screen really does.

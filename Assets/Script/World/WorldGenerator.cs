@@ -1,6 +1,6 @@
 /*
 First Date: 20/11/2026
-Date: 23/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: An empty object in the new world's scene (Assets/Scenes/ProceduralGenerateScene, "World Generator").
         Tools > World > Build New World Scene puts it there, filled in.
@@ -44,10 +44,15 @@ Purpose: Makes the new world while its scene loads, and then keeps making it, en
          When the player dies, the death screen's Respawn makes a brand-new world (New World On Death): the scene loads
          again behind the screen fader ("DAY 1", "A new world"), so it's Day 1 with a new seed and everything fresh
          (inventory, armor, perks, coins), like a new game; the New Game page's choices stay.
+         The tutorial (1/12/2026): with a TutorialMap on the same object, the land is the tutorial's fixed practice
+         map instead: the biomes in strips straight ahead (grassland, then desert, then snow), only the tutorial's
+         chunks, its own caves and placed things (deer, berry bushes, rocks, trees, chests) at fixed spots, the start
+         at its Start Spot, and everything the player uses up (chopped, mined, picked, hunted, a chest bought) grows
+         back where it was after its Regrow Seconds, so the practice never runs out.
 Requirement: WorldGenerator.cs x-> Terrain (Unity)
-             WorldGenerator.cs o-> ObjectScatter.cs, PlayerController.cs, PlayerRespawn.cs, ViewDistance.cs, ScreenFader.cs, PerkChest.cs, Rigidbody (Unity)
-             WorldGenerator.cs <-x LootChestBuilder.cs, NewWorldBuilder.cs, WorldBarrierBuilder.cs
-             WorldGenerator.cs <-o PlayerRespawn.cs
+             WorldGenerator.cs o-> ObjectScatter.cs, PlayerController.cs, PlayerRespawn.cs, ViewDistance.cs, ScreenFader.cs, PerkChest.cs, TutorialMap.cs, Rigidbody (Unity)
+             WorldGenerator.cs <-x LootChestBuilder.cs, NewWorldBuilder.cs, TutorialMap.cs, TutorialSceneBuilder.cs, WorldBarrierBuilder.cs
+             WorldGenerator.cs <-o PlayerRespawn.cs, TutorialNavigator.cs, TutorialPanel.cs
 */
 
 using System.Collections;
@@ -91,6 +96,7 @@ public class WorldGenerator : MonoBehaviour
         public int inCave = -1;      // a cave's rock: that cave's place in the chunk's list (-1 = not in a cave)
         public bool gone;            // the player used it up (chopped, mined, picked, opened): it isn't made again
         public GameObject made;      // the thing in the world now (null while the chunk has let go of it)
+        public float usedAt = -1f;   // the tutorial: when it was used up (it grows back); -1 = not used up
     }
 
     // One square of land: its terrain (the ground) and its content (caves, trees, rocks, chests).
@@ -360,6 +366,8 @@ public class WorldGenerator : MonoBehaviour
     Vector2 noiseAt;                    // where in the noise this world is (moves with the seed)
     Vector2 patchSeed;                  // where the forests' patch pattern starts (like ObjectScatter's)
     bool warnedGrass;                   // the "grass picture isn't readable" warning was shown
+    TutorialMap tutorial;               // the tutorial's practice map (on this object), or null in a normal game
+    const float RegrowClearance = 4f;   // the tutorial: a used-up thing grows back only while the player is this far (m)
     Vector3 spawn;                      // where the player starts (on the ground)
     float spawnLevel;                   // the start clearing's height, in meters
     Transform worldRoot;                // "Generated World": every chunk is under it
@@ -384,6 +392,8 @@ public class WorldGenerator : MonoBehaviour
     public static bool NewWorldOnRespawn => current != null && current.newWorldOnDeath;
     public Vector3 SpawnPoint => spawn;
     public float ChunkSize => chunkSize;
+    public float DesertFrom => desertFrom;   // the desert can only begin this far from the start (m; How to play says it)
+    public float SnowFrom => snowFrom;       // the snow, likewise
     public int ChunksMade => chunks.Count;
 
     // The start's terrain (the chunk the player starts on). Any spot: TerrainAt.
@@ -397,6 +407,7 @@ public class WorldGenerator : MonoBehaviour
     void Awake()
     {
         current = this;
+        tutorial = GetComponent<TutorialMap>();   // the tutorial's practice map: fixed biomes, caves and things
         Seed = seed != 0 ? seed : new System.Random().Next(1, int.MaxValue);   // System.Random: new every game
         Random.InitState(Seed);   // from here on, the same seed gives the same world
         noiseAt = new Vector2(Random.Range(1000f, 9000f), Random.Range(1000f, 9000f));
@@ -437,6 +448,7 @@ public class WorldGenerator : MonoBehaviour
         QueueChunksNear(at);
         ShowOrHide(at);
         LetGoOrRefill(at);
+        if (tutorial != null && tutorial.RegrowSeconds > 0f) Regrow(at);
         if (!building && (waiting.Count > 0 || refills.Count > 0)) StartCoroutine(Building());
     }
 
@@ -493,7 +505,7 @@ public class WorldGenerator : MonoBehaviour
             for (int dx = -reach; dx <= reach; dx++)
             {
                 Vector2Int coord = new Vector2Int(middle.x + dx, middle.y + dz);
-                if (DistanceTo(coord, at) > distance) continue;
+                if (DistanceTo(coord, at) > distance || !Allowed(coord)) continue;
                 if (!chunks.TryGetValue(coord, out Chunk chunk))
                 {
                     waiting.Remove(coord);
@@ -530,11 +542,14 @@ public class WorldGenerator : MonoBehaviour
             for (int dx = -reach; dx <= reach; dx++)
             {
                 Vector2Int coord = new Vector2Int(middle.x + dx, middle.y + dz);
-                if (chunks.ContainsKey(coord) || waiting.Contains(coord)) continue;
+                if (chunks.ContainsKey(coord) || waiting.Contains(coord) || !Allowed(coord)) continue;
                 if (DistanceTo(coord, at) <= loadDistance) waiting.Add(coord);
             }
         }
     }
+
+    // True when this chunk may be made: always in a normal game (endless), only the tutorial's chunks in the tutorial.
+    bool Allowed(Vector2Int coord) => tutorial == null || tutorial.HasChunk(coord);
 
     // Makes the waiting chunks, and brings back the things of chunks that are near again (Refill), one job after the
     // other, nearest first, a few milliseconds of each frame (Frame Budget).
@@ -668,6 +683,43 @@ public class WorldGenerator : MonoBehaviour
         }
     }
 
+    // The tutorial: everything the player used up (chopped, mined, picked, hunted, a chest bought) is made again where
+    // it was Regrow Seconds later, once the player isn't standing on that spot. Game time: the pause menu stops it.
+    void Regrow(Vector3 at)
+    {
+        float now = Time.time;
+        foreach (Chunk chunk in chunks.Values)
+        {
+            if (!chunk.ready || !chunk.hasContent || chunk.content == null) continue;
+            for (int i = 0; i < chunk.things.Count; i++)
+            {
+                Placed thing = chunk.things[i];
+                if (thing.made != null || thing.cave || thing.prefab == null) continue;
+                if (thing.usedAt < 0f)
+                {
+                    thing.usedAt = now;   // just used up: the wait starts
+                    continue;
+                }
+                if (now - thing.usedAt < tutorial.RegrowSeconds) continue;
+                Vector3 flat = thing.position - at;
+                flat.y = 0f;
+                if (flat.sqrMagnitude < RegrowClearance * RegrowClearance) continue;   // not on top of the player
+
+                Transform parent = chunk.content.transform;   // a hidden chunk keeps it switched off until it's shown
+                if (thing.inCave >= 0)
+                {
+                    GameObject cave = chunk.things[thing.inCave].made;
+                    if (cave == null) continue;
+                    parent = cave.transform;
+                }
+                GameObject made = Instantiate(thing.prefab, thing.position, thing.rotation, parent);
+                made.transform.localScale = thing.scale;
+                thing.made = made;
+                thing.usedAt = -1f;
+            }
+        }
+    }
+
     // Remembers a thing just put in a chunk (what, where, which way, how big, in which cave). Returns its place in the
     // chunk's list.
     static int Record(Chunk chunk, GameObject prefab, GameObject made, int inCave, bool cave)
@@ -774,7 +826,7 @@ public class WorldGenerator : MonoBehaviour
 
         if (Inside(chunk, spawn)) ground.FlattenTo(new Vector2(spawn.x, spawn.z), SpawnClearing, SpawnClearing, spawnLevel);
         System.Random rng = new System.Random(ChunkSeed(coord));
-        List<CaveSite> caves = PickCaves(ground, rng);
+        List<CaveSite> caves = tutorial != null ? TutorialCaves(chunk, ground) : PickCaves(ground, rng);
         if (Pause()) yield return null;
 
         float[,,] paint = null;
@@ -809,6 +861,7 @@ public class WorldGenerator : MonoBehaviour
 
         foreach (CaveSite site in caves) PlaceCave(chunk, site, GroupFor(chunk, true), rng);
         if (Pause()) yield return null;
+        if (tutorial != null) PlaceTutorialThings(chunk, ground);   // before the scattered ones, which keep away from them
 
         IEnumerator scattering = Scatter(chunk, ground, paint, snowy, rng);
         while (scattering.MoveNext()) yield return null;
@@ -875,6 +928,11 @@ public class WorldGenerator : MonoBehaviour
     // everything within Start Radius is grassland.
     Biomes BiomesAt(float x, float z)
     {
+        if (tutorial != null)   // the tutorial: grassland, then desert, then snow, in strips straight ahead
+        {
+            tutorial.Weights(x, z, out float g, out float d, out float s);
+            return new Biomes { grass = g, desert = d, snow = s };
+        }
         float distance = Mathf.Sqrt(x * x + z * z);
         float climate = Stretch(Fbm(x, z, 1f / climateSize, 2, 7000f));   // 0 = cold, 1 = hot
         float rugged = Stretch(Fbm(x, z, 1f / hillsSize, 2, 8000f));
@@ -955,9 +1013,9 @@ public class WorldGenerator : MonoBehaviour
     // flattened to it when its chunk is made.
     void PickSpawn()
     {
-        Vector2 best = Vector2.zero;
+        Vector2 best = tutorial != null ? tutorial.StartSpot : Vector2.zero;   // the tutorial: always its own start
         float bestSlope = float.MaxValue;
-        for (int i = 0; i < 200; i++)
+        for (int i = 0; i < 200 && tutorial == null; i++)
         {
             Vector2 spot = i == 0 ? Vector2.zero : Random.insideUnitCircle * 60f;
             float slope = NaturalSlope(spot.x, spot.y);
@@ -1035,6 +1093,43 @@ public class WorldGenerator : MonoBehaviour
             }
         }
         return found;
+    }
+
+    // The tutorial's caves in this chunk, at their fixed spots (the middle-sized cave of their biome), the ground under
+    // each flattened like a random cave's. Their spots must be 27 m inside a chunk (TutorialMap checks it).
+    List<CaveSite> TutorialCaves(Chunk chunk, Ground ground)
+    {
+        List<CaveSite> found = new List<CaveSite>();
+        foreach (TutorialMap.Cave cave in tutorial.Caves)
+        {
+            if (CoordOf(new Vector3(cave.spot.x, 0f, cave.spot.y)) != chunk.coord) continue;
+            GameObject[] prefabs = cave.biome == Biome.Desert ? desertCavePrefabs : cave.biome == Biome.Snow ? snowCavePrefabs : cavePrefabs;
+            if (prefabs == null || prefabs.Length == 0) continue;
+            GameObject prefab = prefabs[Mathf.Min(1, prefabs.Length - 1)];   // the middle size: Rock Cave, Desert Cave, Snow Cave
+            if (prefab == null) continue;
+            CaveKind kind = cave.biome == Biome.Desert ? CaveKind.Desert : cave.biome == Biome.Snow ? CaveKind.Snow : CaveKind.Rock;
+            float height = ground.Flatten(cave.spot, caveRadius, CaveBlend);
+            found.Add(new CaveSite { center = cave.spot, height = height, turn = cave.turn, prefab = prefab, kind = kind });
+            Remember(new Vector3(cave.spot.x, height, cave.spot.y), "Caves", caveRadius + 4f);   // nothing spawns inside it
+        }
+        return found;
+    }
+
+    // The tutorial's placed things in this chunk (deer, berry bushes, rocks, trees, chests near the path), on the
+    // ground at their fixed spots, remembered like scattered things (so they grow back) and kept clear of the scattered
+    // trees and rocks.
+    void PlaceTutorialThings(Chunk chunk, Ground ground)
+    {
+        foreach (TutorialMap.Thing thing in tutorial.Things)
+        {
+            if (thing.prefab == null) continue;
+            Vector3 at = new Vector3(thing.spot.x, 0f, thing.spot.y);
+            if (CoordOf(at) != chunk.coord) continue;
+            at.y = ground.HeightAt(thing.spot.x, thing.spot.y) + thing.lift;
+            GameObject made = Instantiate(thing.prefab, at, Quaternion.Euler(0f, thing.turn, 0f), GroupFor(chunk));
+            Record(chunk, thing.prefab, made, -1, false);
+            Remember(at, "Tutorial", 3f);
+        }
     }
 
     void PlaceCave(Chunk chunk, CaveSite site, Transform parent, System.Random rng)

@@ -26,7 +26,7 @@ Purpose: Makes Turki's berry bush look like a real berry bush, and lets the play
 Requirement: BerryBush.cs x-> ResourceNode.cs, PlayerInventory.cs, ItemData.cs
              BerryBush.cs o-> NotificationFeed.cs, LODGroup (Unity), BoxCollider (Unity)
              BerryBush.cs <-x BerryBushBuilder.cs, ResourceNode.cs
-             BerryBush.cs <-o ChestPrompt.cs
+             BerryBush.cs <-o ChestPrompt.cs, TutorialNavigator.cs
 */
 
 using System.Collections;

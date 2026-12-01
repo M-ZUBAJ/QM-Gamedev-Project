@@ -27,8 +27,22 @@ How it works:
 One small side effect: with the wrong tool, the "Needs a Stone Pickaxe or better" message can now show for an ore up
 to 3 m past the reach, since your `CanMine` check comes right after the ray.
 
+## Update 1/12/2026 (Tony's PunchEffect only: your code is not changed again)
+
+Tony found that clicking first and then walking in still missed when he arrived a moment after the blow. Now:
+
+- `PunchEffect.LungeReach` is 6 m by default (the PunchEffect setting is called **Look Ahead** now), so your ray looks
+  6 m past the reach.
+- A target found past the reach can be hit any time from when the blow lands until **Hit Window** (0.35 s) later, as
+  soon as the player is in reach, not only at the moment the blow lands. It's still hit only once, with the damage
+  your code worked out at the click.
+- The ore message side effect above now reaches 6 m past the reach.
+
+To go back to the 23/11 behaviour without touching code: set the Player's PunchEffect > Look Ahead to 3 and Hit
+Window to 0.
+
 ## How to undo
 
 In `PlayerCombat.cs`, `Attack()`: put `if (Physics.Raycast(ray, out hit, AttackReach))` back in place of the
 `[Tony] replaced` line and delete the `[Tony] edited (23/11/2026)` comment lines above it. Or set the Player's
-PunchEffect > Lunge Reach to 0 (same result, no code change).
+PunchEffect > Look Ahead to 0 (same result, no code change).

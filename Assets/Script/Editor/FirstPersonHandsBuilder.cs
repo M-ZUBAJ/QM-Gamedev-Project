@@ -1,6 +1,6 @@
 /*
 First Date: 12/11/2026
-Date: 13/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: Nothing to set up. It's an Editor tool (it's in an "Editor" folder, so it is not part of the game).
 Unity Editor: Open GameScene, then menu Tools > Player > Add First Person Hands.
@@ -111,7 +111,7 @@ public static class FirstPersonHandsBuilder
         Selection.activeGameObject = hands;
         EditorGUIUtility.PingObject(prefab);   // flashes it in the Project window
         Debug.Log("First-person hands added: " + cam.name + " > " + ChildName + ". Save the scene (Ctrl + S), press Play, " +
-                  "F5 for first person, pick an empty hotbar slot and left click to punch. Frame them with FirstPersonHands > Offset.");
+                  "V for first person, pick an empty hotbar slot and left click to punch. Frame them with FirstPersonHands > Offset.");
     }
 
     // ===== My methods =====

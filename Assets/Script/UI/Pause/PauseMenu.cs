@@ -1,16 +1,17 @@
 /*
 First Date: 21/11/2026
-Date: 23/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: PauseCanvas (Tools > UI > Build Pause Menu makes Assets/Prefabs/UI/Pause/PauseCanvas.prefab and puts it in the game
         scenes). It finds by NAME: "Pause" (everything shown while paused, switched off otherwise), "ResumeButton"
-        and "MainMenuButton".
-Unity Editor: Main Menu Scene = where MAIN MENU goes. The key is KeyBindings' Unlock Cursor (Esc; "Pause menu" on the
-              Key Bindings page). Whether time stops while it's open is GameRules > Pause Game (on; the New Game page's
-              "Pause menu (Esc) pauses the game"), read each time it opens.
-              Testing: Play GameScene, press Esc: the game stops and the menu opens. Change a key or the mouse
-              sensitivity, then Esc or RESUME: back to the game with the new settings.
-Purpose: The pause menu, opened with Esc while playing: KEY BINDINGS (the same list as the title screen's Settings) and
+        and "MainMenuButton", and (optional, shown only in the tutorial) "TutorialPanelButton" and
+        "TutorialFinishButton" (with a "Label").
+Unity Editor: Main Menu Scene = where MAIN MENU goes. The key is KeyBindings' Unlock Cursor (P since 1/12/2026, was Esc;
+              "Pause menu" on the Key Bindings page); Esc opens and closes it too. Whether time stops while it's open is
+              GameRules > Pause Game (on; the New Game page's "Pause menu pauses the game"), read each time it opens.
+              Testing: Play GameScene, press P: the game stops and the menu opens. Change a key or the mouse
+              sensitivity, then P, Esc or RESUME: back to the game with the new settings.
+Purpose: The pause menu, opened with P (or Esc) while playing: KEY BINDINGS (the same list as the title screen's Settings) and
          CONTROLS (Mouse sensitivity 1 - 10, Invert mouse), RESUME and MAIN MENU. While it's open the game stops
          (Time.timeScale 0, while GameRules > Pause Game is on: the default), the mouse is free and the game's own keys
          don't work (MenuState).
@@ -18,10 +19,14 @@ Purpose: The pause menu, opened with Esc while playing: KEY BINDINGS (the same l
          the frame Esc closes one of them. Esc closes it again, except while a key box is waiting for a key (Esc then
          only cancels that). In the web build the browser itself frees the mouse on Esc: losing the mouse while playing
          opens the menu too.
+         In the tutorial (1/12/2026) it also shows TUTORIAL PANEL (closes this menu and opens the tutorial's pages
+         again: TutorialPanel) and SKIP TUTORIAL, which reads FINISH TUTORIAL once every tutorial goal is done (both go to
+         the title screen's NEW GAME page: TutorialGoals). In the old and new world the same pages button reads HOW TO
+         PLAY (the How to play pages, also a TutorialPanel).
 Requirement: PauseMenu.cs x-> MenuState.cs, GameRules.cs, KeyBindings.cs, KeyBindingMenu.cs, MouseSettings.cs, ScreenFader.cs, UITween.cs, Canvas (Unity)
-             PauseMenu.cs o-> BlueprintPlacer.cs
+             PauseMenu.cs o-> BlueprintPlacer.cs, TutorialGoals.cs, TutorialPanel.cs
              PauseMenu.cs <-x PauseMenuBuilder.cs
-             PauseMenu.cs <-o CameraController.cs
+             PauseMenu.cs <-o CameraController.cs, TutorialGoals.cs
 */
 
 using UnityEngine;
@@ -39,12 +44,18 @@ public class PauseMenu : MonoBehaviour
     const string ContentName = "Pause";
     const string ResumeName = "ResumeButton";
     const string MainMenuName = "MainMenuButton";
+    const string TutorialPanelName = "TutorialPanelButton";     // only in the tutorial: its pages again
+    const string TutorialFinishName = "TutorialFinishButton";   // only in the tutorial: to the NEW GAME page
+    const string SkipText = "SKIP TUTORIAL";
+    const string FinishText = "FINISH TUTORIAL";                // once every tutorial goal is done
 
     static PauseMenu current;
 
     GameObject content;
     CanvasGroup fade;
     Button resumeButton, mainMenuButton;
+    Button tutorialPanelButton, tutorialFinishButton;
+    TMPro.TMP_Text tutorialPanelLabel, tutorialFinishLabel;
     bool open;
     bool leaving;               // MAIN MENU was clicked: the title screen is loading
     bool timeStopped;           // this opening stopped time (GameRules > Pause Game was on when it opened)
@@ -73,6 +84,12 @@ public class PauseMenu : MonoBehaviour
         mainMenuButton = FindButton(MainMenuName);
         if (resumeButton != null) resumeButton.onClick.AddListener(() => Close(true));
         if (mainMenuButton != null) mainMenuButton.onClick.AddListener(GoToMainMenu);
+        tutorialPanelButton = FindButton(TutorialPanelName);
+        tutorialFinishButton = FindButton(TutorialFinishName);
+        if (tutorialFinishButton != null) tutorialFinishLabel = tutorialFinishButton.GetComponentInChildren<TMPro.TMP_Text>(true);
+        if (tutorialPanelButton != null) tutorialPanelLabel = tutorialPanelButton.GetComponentInChildren<TMPro.TMP_Text>(true);
+        if (tutorialPanelButton != null) tutorialPanelButton.onClick.AddListener(OpenTutorialPanel);
+        if (tutorialFinishButton != null) tutorialFinishButton.onClick.AddListener(FinishTutorial);
         if (content == null) Debug.LogWarning("PauseMenu: no child named \"" + ContentName + "\". Run Tools > UI > Build Pause Menu.", this);
         else content.SetActive(false);
     }
@@ -99,7 +116,7 @@ public class PauseMenu : MonoBehaviour
     void Update()
     {
         if (content == null || leaving) return;
-        bool pausePressed = Input.GetKeyDown(KeyBindings.UnlockCursor);
+        bool pausePressed = KeyBindings.BackPressed();   // the pause key (P) or Esc
 
         if (open)
         {
@@ -139,13 +156,14 @@ public class PauseMenu : MonoBehaviour
         MenuState.SetKeysCaptured(this, true);  // moving, jumping, eating, the hotbar... stop
         Cursor.lockState = CursorLockMode.None; // the mouse is free for the menu
         Cursor.visible = true;
-        timeStopped = GameRules.PauseGame;      // the New Game page's "Pause menu (Esc) pauses the game" (on by default)
+        timeStopped = GameRules.PauseGame;      // the New Game page's "Pause menu pauses the game" (on by default)
         if (timeStopped)
         {
             timeScaleBefore = Time.timeScale > 0f ? Time.timeScale : 1f;
             Time.timeScale = 0f;                // everything that moves with time stops
         }
         SetButtons(true);
+        ShowTutorialButtons();
 
         // A quick fade and grow in (menu time: it plays while the game is stopped).
         if (fade != null)
@@ -195,6 +213,37 @@ public class PauseMenu : MonoBehaviour
     {
         if (resumeButton != null) resumeButton.interactable = on;
         if (mainMenuButton != null) mainMenuButton.interactable = on;
+        if (tutorialPanelButton != null) tutorialPanelButton.interactable = on;
+        if (tutorialFinishButton != null) tutorialFinishButton.interactable = on;
+    }
+
+    // The pages button: TUTORIAL PANEL in the tutorial, HOW TO PLAY in the game (shown whenever the scene has pages).
+    // SKIP TUTORIAL only in the tutorial; it reads FINISH TUTORIAL once every goal is done.
+    void ShowTutorialButtons()
+    {
+        bool tutorial = TutorialGoals.Active;
+        if (tutorialPanelButton != null) tutorialPanelButton.gameObject.SetActive(TutorialPanel.Exists);
+        if (tutorialPanelLabel != null) tutorialPanelLabel.text = TutorialPanel.ButtonLabel;
+        if (tutorialFinishButton != null) tutorialFinishButton.gameObject.SetActive(tutorial);
+        if (tutorialFinishLabel != null) tutorialFinishLabel.text = TutorialGoals.Completed ? FinishText : SkipText;
+    }
+
+    // TUTORIAL PANEL / HOW TO PLAY: this menu closes (the mouse stays free) and the pages open again.
+    void OpenTutorialPanel()
+    {
+        if (!open || leaving) return;
+        Close(false);
+        TutorialPanel.ShowAgain();
+    }
+
+    // SKIP / FINISH TUTORIAL: to the title screen's NEW GAME page (time runs again first).
+    void FinishTutorial()
+    {
+        if (!open || leaving) return;
+        leaving = true;
+        SetButtons(false);
+        MouseSettings.Save();
+        TutorialGoals.GoToNewGame();
     }
 
     Button FindButton(string childName)

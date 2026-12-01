@@ -163,7 +163,7 @@ With = Iron: the snow's trees need an Iron Axe or better).
    does 65 (15 + 50), and far shots drop less.
 4. Tap the button quickly: nothing is shot, the count stays.
 5. Drop the Diamond Arrows: the Gold ones are used next.
-6. F5 for first person: holding the bow shows it up in front, ready (bottom right); drawing brings it to the middle
+6. V for first person: holding the bow shows it up in front, ready (bottom right); drawing brings it to the middle
    with the arrow; held fully drawn it breathes, and after 2.5 s the string goes further back.
 7. Arrow Recovery: Player > PerkEffects ⋮ > **Test: Every New Perk Once** (or buy it from an epic box). Shoot a deer:
    the arrow stays in it; walk up to it: "+1 Diamond Arrow". Shoot the ground and walk over the arrow: the same. Kill a

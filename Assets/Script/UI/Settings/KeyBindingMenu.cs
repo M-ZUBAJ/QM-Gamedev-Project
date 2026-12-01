@@ -1,6 +1,6 @@
 /*
 First Date: 7/11/2026
-Date: 23/11/2026
+Date: 1/12/2026
 Author: Tony
 Use by: Put this on the Key Bindings page (Tools > UI > Build Main Title Scene does it: SettingsPage > TabPages >
         KeyBindingsPage). It needs, by NAME: "Content" (the scroll list's content, with a Vertical Layout Group),
@@ -17,11 +17,12 @@ Purpose: The key binding list. Click a key box, then press the new key (Esc = ca
            - keys hard-coded in teammates' scripts (Attack, Fireball) are shown greyed: they can't change yet, and
              choosing one of those keys for something else gives a warning shake.
          ITEMS (21/11/2026): Grab item (F, items lying on the ground) and Open chest / Pick berries (E, KeyBindings'
-         Interact: the chests and berry bushes read it), then Eat / Levitate (right click). GAME: Pause menu (Esc,
-         KeyBindings' Unlock Cursor). The same list is in the Esc pause menu (PauseMenu), so keys change during play.
+         Interact: the chests and berry bushes read it), then Eat / Levitate (right click). GAME: Pause menu (P since
+         1/12/2026, KeyBindings' Unlock Cursor; Esc too), Change view (V, was F5: in the web build Esc frees the mouse
+         and F5 reloads the page). The same list is in the pause menu (PauseMenu), so keys change during play.
          RESET ALL puts every key back to its default, the boxes flipping over in a wave down the list.
 Requirement: KeyBindingMenu.cs x-> KeyBindings.cs, UITween.cs
-             KeyBindingMenu.cs <-x FullscreenKeys.cs, PauseMenu.cs, TitleSceneBuilder.cs
+             KeyBindingMenu.cs <-x FullscreenKeys.cs, PauseMenu.cs, TitleSceneBuilder.cs, TutorialGoals.cs, TutorialPanel.cs
              KeyBindingMenu.cs <-o TitleMenu.cs
 */
 
@@ -88,7 +89,7 @@ public class KeyBindingMenu : MonoBehaviour
         new Row("BUILDING", "Back to build menu", When.Building, new[] { KeyAction.CancelBuilding }),
         new Row("BUILDING", "Snap / Surface", When.Building, new[] { KeyAction.AutoPlace }),
         new Row("CAMERA", "Change view", When.Playing, new[] { KeyAction.ToggleView }),
-        new Row("GAME", "Pause menu", When.Playing, new[] { KeyAction.UnlockCursor }),   // Esc: the pause menu (it frees the mouse)
+        new Row("GAME", "Pause menu (Esc too)", When.Playing, new[] { KeyAction.UnlockCursor }),   // P: the pause menu (it frees the mouse); Esc always closes it
         new Row("GAME", "Fullscreen (or Alt + Enter)", When.Playing, new[] { KeyAction.Fullscreen }),   // F11 (FullscreenKeys)
         new Row("FIXED (can't change yet)", "Attack", When.Playing, null, null, "Left click"),
         new Row("FIXED (can't change yet)", "Fireball", When.Playing, null, null, "Q"),
