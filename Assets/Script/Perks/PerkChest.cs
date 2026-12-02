@@ -354,7 +354,39 @@ public class PerkChest : MonoBehaviour
     public void BuyRolled()                                                           // [Tony] added
     {                                                                                 // [Tony] added
         if (CanBuyRolled) OnPerkSelected(choices[0]);                                 // [Tony] added
-    }                                                                                 // [Tony] added
+    }
+
+
+    // Testing: apply every perk configured for this chest.
+    public void ApplyAllPerksForTesting()
+    {
+        if (PerkManager.Instance == null)
+        {
+            Debug.LogError("PerkManager was not found.");
+            return;
+        }
+
+        List<PerkData> perks = PerksNow();
+
+        if (perks == null || perks.Count == 0)
+        {
+            Debug.LogWarning("There are no perks configured for this chest.");
+            return;
+        }
+
+        int appliedCount = 0;
+
+        foreach (PerkData perk in perks)
+        {
+            if (perk == null) continue;
+
+            PerkManager.Instance.ApplyPerk(perk);
+            Debug.Log("Testing: Applied perk - " + perk.displayName);
+            appliedCount++;
+        }
+
+        Debug.Log("Testing: Applied " + appliedCount + " perks.");
+    }                                                                               // [Tony] added
 
 
 

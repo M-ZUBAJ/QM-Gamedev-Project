@@ -11,12 +11,50 @@ public class FireballProjectile : MonoBehaviour
     float damage;
     bool initialized;
 
-    public void Initialize(float fireballDamage)
+    Transform target;
+    Rigidbody body;
+
+    [SerializeField] float turnSpeed = 360f;
+
+    public void Initialize(float fireballDamage, Transform targetTransform = null)
     {
         damage = fireballDamage;
+        target = targetTransform;
         initialized = true;
 
         Destroy(gameObject, lifetime);
+    }
+
+
+
+    void Awake()
+    {
+        body = GetComponent<Rigidbody>();
+    }
+
+    void FixedUpdate()
+    {
+        if (target == null || body == null)
+            return;
+
+        Vector3 direction = target.position - transform.position;
+
+        if (direction.sqrMagnitude < 0.001f)
+            return;
+
+        Vector3 desiredVelocity = direction.normalized * speed;
+
+        body.velocity = Vector3.RotateTowards(
+            body.velocity,
+            desiredVelocity,
+            turnSpeed * Mathf.Deg2Rad * Time.fixedDeltaTime,
+            0f
+        );
+
+        if (body.velocity.sqrMagnitude > 0.001f)
+        {
+            body.rotation = Quaternion.LookRotation(body.velocity);
+        }
     }
 
     void Start()
