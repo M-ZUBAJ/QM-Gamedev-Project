@@ -26,6 +26,11 @@ public class BossSpawner : MonoBehaviour
     [Tooltip("Used only when Use Random Spawn Location is off.")]
     [SerializeField] Transform fixedSpawnPoint;
 
+    [Header("Escape Rule")]
+    [Tooltip("On nights other than Night 5, the boss disappears if the player gets farther away than this distance.")]
+    [Min(1f)]
+    [SerializeField] float escapeDistance = 60f;
+
     [Header("Boss Health")]
     [Min(1f)]
     [SerializeField] float bossMaxHealth = 500f;
@@ -62,6 +67,41 @@ public class BossSpawner : MonoBehaviour
     bool nightFiveBossDefeated;
 
     public bool NightFiveBossDefeated => nightFiveBossDefeated;
+
+
+    void Update()
+    {
+        // No boss, no player, or no combat component: nothing to check.
+        if (currentBoss == null || currentBossCombat == null || player == null)
+            return;
+
+        // Night 5 is mandatory: the player cannot escape this boss.
+        if (currentBossNight == 5)
+            return;
+
+        // Measure distance across the ground, ignoring height.
+        Vector3 difference = player.position - currentBoss.transform.position;
+        difference.y = 0f;
+
+        if (difference.sqrMagnitude < escapeDistance * escapeDistance)
+            return;
+
+        // The player has escaped. Stop listening for this boss's death.
+        currentBossCombat.Died -= OnBossDefeated;
+
+        GameObject escapedBoss = currentBoss;
+
+        currentBoss = null;
+        currentBossCombat = null;
+
+        Destroy(escapedBoss);
+
+        // Let dawn continue.
+        if (DaylightCycle.Current != null)
+            DaylightCycle.Current.SetBossDawnHold(false);
+
+        Debug.Log("Player escaped from the boss on night " + currentBossNight + ".");
+    }
 
     void Awake()
     {
@@ -293,7 +333,10 @@ public class BossSpawner : MonoBehaviour
         if (currentBossNight == 5)
             nightFiveBossDefeated = true;
 
-        // Let the daylight clock continue now that the boss is defeated.
+        currentBoss = null;
+        currentBossCombat = null;
+
+        // Let dawn continue now that the boss is defeated.
         if (DaylightCycle.Current != null)
             DaylightCycle.Current.SetBossDawnHold(false);
 
