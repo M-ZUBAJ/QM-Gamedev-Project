@@ -1077,7 +1077,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7494012006072683705, guid: b4a07cecea4fa4f119c3d94a9aa24c81, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 465.19
+      value: 465.19003
       objectReference: {fileID: 0}
     - target: {fileID: 8070574319609505244, guid: b4a07cecea4fa4f119c3d94a9aa24c81, type: 3}
       propertyPath: m_Name
@@ -5316,7 +5316,7 @@ MonoBehaviour:
   firePoint: {fileID: 111041805}
   damageMultiplier: 1.2
   damageIncreasePerPerk: 0.2
-  startWithFireballPerk: 1
+  startWithFireballPerk: 0
 --- !u!114 &1576947612
 MonoBehaviour:
   m_ObjectHideFlags: 0
