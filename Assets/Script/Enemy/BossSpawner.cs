@@ -56,6 +56,13 @@ public class BossSpawner : MonoBehaviour
     GameObject currentBoss;
     Coroutine spawnRoutine;
 
+
+    EnemyCombat currentBossCombat;
+    int currentBossNight;
+    bool nightFiveBossDefeated;
+
+    public bool NightFiveBossDefeated => nightFiveBossDefeated;
+
     void Awake()
     {
         if (player == null)
@@ -175,7 +182,13 @@ public class BossSpawner : MonoBehaviour
             spawnRotation
         );
 
+        currentBossNight = night;
+
         ConfigureBoss(currentBoss);
+
+        // Hold the daylight clock while this boss encounter is active.
+        if (DaylightCycle.Current != null)
+            DaylightCycle.Current.SetBossDawnHold(true);
 
         Debug.Log("Boss spawned for night " + night + "!");
     }
@@ -231,12 +244,15 @@ public class BossSpawner : MonoBehaviour
             combat.maxHealth = bossMaxHealth;
             combat.currentHealth = bossMaxHealth;
             combat.missChance = bossMissChance;
+
+            currentBossCombat = combat;
+            currentBossCombat.Died -= OnBossDefeated;
+            currentBossCombat.Died += OnBossDefeated;
         }
         else
         {
             Debug.LogWarning("Boss prefab is missing EnemyCombat.");
         }
-
         // Boss movement: uses the same movement logic as normal enemies.
         EnemyMovement movement = boss.GetComponent<EnemyMovement>();
 
@@ -267,6 +283,24 @@ public class BossSpawner : MonoBehaviour
             Debug.LogWarning("Boss prefab is missing EnemyAttack.");
         }
     }
+
+
+    void OnBossDefeated()
+    {
+        if (currentBossCombat != null)
+            currentBossCombat.Died -= OnBossDefeated;
+
+        if (currentBossNight == 5)
+            nightFiveBossDefeated = true;
+
+        // Let the daylight clock continue now that the boss is defeated.
+        if (DaylightCycle.Current != null)
+            DaylightCycle.Current.SetBossDawnHold(false);
+
+        Debug.Log("Boss defeated on night " + currentBossNight + "!");
+    }
+
+
 
     float GroundHeight(Vector3 spot)
     {
