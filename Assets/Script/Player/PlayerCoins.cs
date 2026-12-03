@@ -7,6 +7,14 @@ public class PlayerCoins : MonoBehaviour
 
     public int Coins { get; private set; }
 
+    //[Header("Boss Currency")]
+    public int BossCoins { get; private set; }
+
+    public event Action<int> BossCoinsChanged;
+
+    [Tooltip("On: boss coins are reset to zero when the player dies.")]
+    [SerializeField] bool resetBossCoinsOnDeath = true;
+
     // Lets the UI know when the coin total changes.
     public event Action<int> CoinsChanged;
 
@@ -53,10 +61,12 @@ public class PlayerCoins : MonoBehaviour
         if (health != null) health.Died -= OnPlayerDied;                              // [Tony] added
     }                                                                                 // [Tony] added
 
-    void OnPlayerDied()                                                               // [Tony] added
-    {                                                                                 // [Tony] added
-        if (resetOnDeath) ResetCoins();                                               // [Tony] added
-    }                                                                                 // [Tony] added
+    void OnPlayerDied()
+    {
+        if (resetOnDeath) ResetCoins();
+        if (resetBossCoinsOnDeath) ResetBossCoins();
+    }
+
 
     // [Tony] added: back to the starting amount. The HUD's coin counter follows (CoinsChanged).
     public void ResetCoins()                                                          // [Tony] added
@@ -108,5 +118,47 @@ public class PlayerCoins : MonoBehaviour
 
         return true;
     }
+
+
+    public void AddBossCoins(int amount)
+    {
+        if (amount <= 0) return;
+
+        BossCoins += amount;
+
+        Debug.Log("Boss coins earned: " + amount +
+                " | Total boss coins: " + BossCoins);
+
+        BossCoinsChanged?.Invoke(BossCoins);
+    }
+
+    public bool SpendBossCoins(int amount)
+    {
+        if (amount <= 0) return false;
+
+        if (BossCoins < amount)
+        {
+            Debug.Log("Not enough boss coins!");
+            return false;
+        }
+
+        BossCoins -= amount;
+
+        Debug.Log("Boss coins spent: " + amount +
+                " | Total boss coins: " + BossCoins);
+
+        BossCoinsChanged?.Invoke(BossCoins);
+
+        return true;
+    }
+
+    public void ResetBossCoins()
+    {
+        BossCoins = 0;
+        BossCoinsChanged?.Invoke(BossCoins);
+
+        Debug.Log("Boss coins reset to zero.");
+    }
+
 
 }
