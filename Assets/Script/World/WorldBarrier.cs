@@ -19,7 +19,7 @@ Purpose: The edge of the world, so a player can tell by looking that they can't 
          - WorldBarrier.Inside(spot) tells other scripts whether a spot is inside, so deer don't walk out and nothing
            is spawned outside (Sanyam's ObjectScatter, the AnimalSpawner and Marko's EnemySpawner ask it).
 Requirement: WorldBarrier.cs o-> PlayerController.cs
-             WorldBarrier.cs <-x EnemySpawner.cs, NewWorldBuilder.cs, ObjectScatter.cs, TutorialSceneBuilder.cs, WorldBarrierBuilder.cs
+             WorldBarrier.cs <-x BossSpawner.cs, EnemySpawner.cs, NewWorldBuilder.cs, ObjectScatter.cs, TutorialSceneBuilder.cs, WorldBarrierBuilder.cs
              WorldBarrier.cs <-o AnimalSpawner.cs, DesertMonsterSpawner.cs, NightMonsters.cs, WildAnimal.cs
 */
 

@@ -29,7 +29,7 @@ Purpose: Day and night. Turns the sun around the world and changes its brightnes
          Unity to work it out from the sky when the game starts, and says in the Console how to fix it for good.
 Requirement: DaylightCycle.cs x-> GameRules.cs, Light (Unity)
              DaylightCycle.cs o-> PlayerHealth.cs
-             DaylightCycle.cs <-x DayCounter.cs, EnemySpawner.cs, GameSetup.cs, NewGameDefaultsSync.cs, TimeCounter.cs, TutorialSceneBuilder.cs, VictoryScreen.cs
+             DaylightCycle.cs <-x BossSpawner.cs, DayCounter.cs, EnemySpawner.cs, GameSetup.cs, NewGameDefaultsSync.cs, TimeCounter.cs, TutorialSceneBuilder.cs, VictoryScreen.cs
              DaylightCycle.cs <-o DeathScreen.cs, DesertMonsterSpawner.cs, PerkEffects.cs, PlayerHunger.cs, ViewDistance.cs
 */
 

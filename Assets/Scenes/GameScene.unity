@@ -2600,6 +2600,65 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 10, y: 250, z: 1020}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &710972569
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 710972570}
+  - component: {fileID: 710972571}
+  m_Layer: 0
+  m_Name: BossSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &710972570
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 710972569}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &710972571
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 710972569}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 180cec70d3aabaf40b94353c444c8f52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bossPrefab: {fileID: 3993253214394345795, guid: fc0bcd47b3c517344aa40d13d2c5dc31, type: 3}
+  player: {fileID: 1576947588}
+  spawnSecondsBeforeDawn: 45
+  useRandomSpawnLocation: 1
+  randomSpawnDistance: 25
+  groundSpawnOffset: 0.5
+  fixedSpawnPoint: {fileID: 0}
+  bossMaxHealth: 500
+  bossMissChance: 5
+  bossMoveSpeed: 3
+  bossStopDistance: 2.5
+  bossTurnSpeed: 360
+  bossAttackDamage: 25
+  bossAttackRange: 3
+  bossAttackCooldown: 1.5
 --- !u!1001 &715018252
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9941,6 +10000,7 @@ SceneRoots:
   - {fileID: 766544977}
   - {fileID: 408319592}
   - {fileID: 1913953990}
+  - {fileID: 710972570}
   - {fileID: 2051221348}
   - {fileID: 1563395027}
   - {fileID: 9178467456354915919}
