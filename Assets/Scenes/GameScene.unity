@@ -2651,6 +2651,7 @@ MonoBehaviour:
   randomSpawnDistance: 25
   groundSpawnOffset: 0.5
   fixedSpawnPoint: {fileID: 0}
+  escapeDistance: 60
   bossMaxHealth: 500
   bossMissChance: 5
   bossMoveSpeed: 3
@@ -2659,6 +2660,7 @@ MonoBehaviour:
   bossAttackDamage: 25
   bossAttackRange: 3
   bossAttackCooldown: 1.5
+  bossCoinReward: 10
 --- !u!1001 &715018252
 PrefabInstance:
   m_ObjectHideFlags: 0

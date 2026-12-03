@@ -58,6 +58,11 @@ public class BossSpawner : MonoBehaviour
     [Min(0.1f)]
     [SerializeField] float bossAttackCooldown = 1.5f;
 
+    [Header("Boss Reward")]
+    [Tooltip("Extra coins awarded when the boss is defeated.")]
+    [Min(0)]
+    [SerializeField] int bossCoinReward = 10;
+
     GameObject currentBoss;
     Coroutine spawnRoutine;
 
@@ -332,6 +337,17 @@ public class BossSpawner : MonoBehaviour
 
         if (currentBossNight == 5)
             nightFiveBossDefeated = true;
+
+        // Give the player the special boss reward.
+        if (PlayerCoins.Instance != null)
+        {
+            PlayerCoins.Instance.AddBossCoins(bossCoinReward);
+            Debug.Log("Boss reward: " + bossCoinReward + " coins!");
+        }
+        else
+        {
+            Debug.LogWarning("Boss defeated, but PlayerCoins was not found.");
+        }
 
         currentBoss = null;
         currentBossCombat = null;
