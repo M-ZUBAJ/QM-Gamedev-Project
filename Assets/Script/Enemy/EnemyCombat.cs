@@ -20,6 +20,8 @@ public class EnemyCombat : MonoBehaviour
     // Log: Docs/TonyEditMate/Marko/10-11-2026 Slime Enemy With Animations.md
     private bool dead;                                                                // [Tony] added
 
+    public event System.Action Died;
+
     [Header("Attack Miss Chance")]
     [Range(1f, 15f)]// percentage chance the attack will miss/enemy dodges
     public float missChance = 5f;
@@ -94,6 +96,7 @@ public class EnemyCombat : MonoBehaviour
         EnemyAnimator animator = GetComponent<EnemyAnimator>();                      // [Tony] added
         if (animator != null) removeAfter = animator.PlayDeath();                    // [Tony] added
         Destroy(gameObject, removeAfter);                                             // [Tony] replaced
+        Died?.Invoke();
     }
 
 }

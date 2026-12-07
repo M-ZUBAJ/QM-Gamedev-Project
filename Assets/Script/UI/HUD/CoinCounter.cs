@@ -35,6 +35,13 @@ public enum CoinLook
     TextName,       // a word instead of a picture, e.g. "Coins: 12"
 }
 
+
+public enum CoinCounterCurrency
+{
+    Coins,
+    BossCoins
+}
+
 [ExecuteAlways]   // also in Edit mode, so changing the Look shows straight away
 [DisallowMultipleComponent]
 public class CoinCounter : MonoBehaviour
@@ -42,6 +49,9 @@ public class CoinCounter : MonoBehaviour
     // ===== Fields =====
     [Tooltip("How the coin is shown: a drawn coin, a picture, an animation, or a word.")]
     [SerializeField] CoinLook look = CoinLook.AutoIcon;
+
+    [Header("Currency")]
+    [SerializeField] CoinCounterCurrency currency = CoinCounterCurrency.Coins;
 
     [Tooltip("The coin picture (a PNG imported as Sprite).")]
     [SerializeField] Sprite staticIcon;
@@ -109,8 +119,11 @@ public class CoinCounter : MonoBehaviour
 
     void OnDisable()
     {
-        if (coins != null) coins.CoinsChanged -= OnCoinsChanged;
-        coins = null;
+        if (coins != null)
+        {
+            coins.CoinsChanged -= OnCoinsChanged;
+            coins.BossCoinsChanged -= OnBossCoinsChanged;
+        }
         if (popTimer >= 0f) PopTarget().localScale = Vector3.one;   // never left half-popped
         popTimer = -1f;
     }
@@ -160,14 +173,32 @@ public class CoinCounter : MonoBehaviour
         coins = PlayerCoins.Instance;
         if (coins == null) return;
 
-        coins.CoinsChanged += OnCoinsChanged;   // redraw whenever the total changes
+        // redraw whenever the total changes
+        coins.CoinsChanged += OnCoinsChanged;
+        coins.BossCoinsChanged += OnBossCoinsChanged;
         dirty = true;
     }
 
     void OnCoinsChanged(int total)
     {
+        if (currency != CoinCounterCurrency.Coins) return;
+
+        CurrencyChanged(total);
+    }
+
+    void OnBossCoinsChanged(int total)
+    {
+        if (currency != CoinCounterCurrency.BossCoins) return;
+
+        CurrencyChanged(total);
+    }
+
+    void CurrencyChanged(int total)
+    {
         dirty = true;
-        if (Application.isPlaying && shownTotal >= 0 && total != shownTotal) popTimer = 0f;   // a gain or a payment: pop
+
+        if (Application.isPlaying && shownTotal >= 0 && total != shownTotal)
+            popTimer = 0f;
     }
 
     // Grows and shrinks back once (real time, so it also pops while the game is paused).
@@ -191,7 +222,14 @@ public class CoinCounter : MonoBehaviour
         dirty = false;
         if (text == null || icon == null) FindChildren();
 
-        int total = coins != null ? coins.Coins : 0;
+        int total = 0;
+
+        if (coins != null)
+        {
+            total = currency == CoinCounterCurrency.BossCoins
+                ? coins.BossCoins
+                : coins.Coins;
+        }
         bool word = look == CoinLook.TextName;
         if (coins != null) shownTotal = total;
 

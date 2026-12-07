@@ -29,7 +29,7 @@ Purpose: Day and night. Turns the sun around the world and changes its brightnes
          Unity to work it out from the sky when the game starts, and says in the Console how to fix it for good.
 Requirement: DaylightCycle.cs x-> GameRules.cs, Light (Unity)
              DaylightCycle.cs o-> PlayerHealth.cs
-             DaylightCycle.cs <-x DayCounter.cs, EnemySpawner.cs, GameSetup.cs, NewGameDefaultsSync.cs, TimeCounter.cs, TutorialSceneBuilder.cs, VictoryScreen.cs
+             DaylightCycle.cs <-x BossSpawner.cs, DayCounter.cs, EnemySpawner.cs, GameSetup.cs, NewGameDefaultsSync.cs, TimeCounter.cs, TutorialSceneBuilder.cs, VictoryScreen.cs
              DaylightCycle.cs <-o DeathScreen.cs, DesertMonsterSpawner.cs, PerkEffects.cs, PlayerHunger.cs, ViewDistance.cs
 */
 
@@ -175,6 +175,8 @@ public class DaylightCycle : MonoBehaviour
     static readonly int SkyTintId = Shader.PropertyToID("_SkyTint");   // the Procedural Skybox's tint
     static readonly int TintId = Shader.PropertyToID("_Tint");         // other skies' tint (Cubemap, 6 Sided, Panoramic)
 
+    bool bossDawnHold; // added by MARKO
+
     // The one in the scene (null if there is none), e.g. DaylightCycle.Current.Day
     public static DaylightCycle Current { get; private set; }
 
@@ -211,6 +213,11 @@ public class DaylightCycle : MonoBehaviour
     // Real seconds until night / morning starts (0 if it's already that time).
     public float SecondsUntilNight => IsNight ? 0f : RealSecondsUntil(nightStart);
     public float SecondsUntilMorning => IsNight ? RealSecondsUntil(dawnStart) : 0f;
+
+    public void SetBossDawnHold(bool hold)
+    {
+        bossDawnHold = hold;
+    }
 
     // How high the sun is right now: 1 = straight up (noon), 0 = on the horizon (sunrise / sunset), -1 = straight down
     // (midnight). E.g. ViewDistance's mist turns orange while the sun is near the horizon.
@@ -261,7 +268,7 @@ public class DaylightCycle : MonoBehaviour
     {
         // While the player is dead (the death screen) the clock waits: it went back to the start when they died, so it's
         // still the start when they respawn (and no night comes over the death screen with its enemies).
-        if (GameRules.DoDaylightCycle && !WaitingForRespawn) AdvanceTime();
+        if (GameRules.DoDaylightCycle && !WaitingForRespawn && !bossDawnHold) AdvanceTime();
         ApplyLight();   // always, so dragging Time Of Day works even when time is stopped
         CheckPhase();   // also catches dragging Time Of Day in the Inspector
     }
