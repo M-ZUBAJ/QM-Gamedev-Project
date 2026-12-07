@@ -18,7 +18,7 @@ Purpose: Holds a monster still for a few seconds (stunned), so the player can hi
          Marko's scripts aren't changed.
 Requirement: EnemyStun.cs x-> EnemyCombat.cs
              EnemyStun.cs o-> EnemyMovement.cs, EnemyAttack.cs, EnemyAnimator.cs, Rigidbody (Unity)
-             EnemyStun.cs <-x BearTrap.cs
+             EnemyStun.cs <-x BearTrap.cs, EnemyAttack.cs
 */
 
 using UnityEngine;
