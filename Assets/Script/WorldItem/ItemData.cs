@@ -30,7 +30,7 @@ Purpose: One kind of item (a material like Wood or Stone, or food like an Apple)
 Requirement: ItemData.cs <-> Recipe.cs
              ItemData.cs x-> Consumable.cs, ToolStats.cs, BowStats.cs, ArmorStats.cs, AmmoStats.cs, IconCapture.cs, IconSource.cs, PlayerInventory.cs
              ItemData.cs <-x ArmorBuilder.cs, ArmorLook.cs, ArmorPicker.cs, ArmorSlotUI.cs, ArmorTestKit.cs, ArrowProjectile.cs, AutoCollector.cs, BerryBush.cs, BowBuilder.cs, BowHUD.cs, BowShooter.cs, CraftingMenu.cs, CraftingMenuBuilder.cs, CraftingRow.cs, CraftingSetPanels.cs, CraftingTabs.cs, Crosshair.cs, DesertBuilder.cs, GrasslandTreeBuilder.cs, HeldItemView.cs, ItemConsumer.cs, ItemDataEditor.cs, ItemIconRules.cs, ItemPickup.cs, ItemTools.cs, PlayerArmor.cs, PlayerInventory.cs, PlayerStats.cs, ResourceNode.cs, SnowBuilder.cs, TierToolBuilder.cs, ToolInHand.cs, ToolRules.cs, ToolTestKit.cs, TrapBuilder.cs, TutorialGoals.cs, TutorialNavigator.cs, TutorialPanel.cs, TutorialUIBuilder.cs
-             ItemData.cs <-o BuffDisplay.cs, FoodBuff.cs
+             ItemData.cs <-o BuffDisplay.cs, ConsumeNotifier.cs, FoodBuff.cs
 */
 
 using System.Collections.Generic;

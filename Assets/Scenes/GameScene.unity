@@ -1077,7 +1077,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7494012006072683705, guid: b4a07cecea4fa4f119c3d94a9aa24c81, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 465.19
+      value: 465.19003
       objectReference: {fileID: 0}
     - target: {fileID: 8070574319609505244, guid: b4a07cecea4fa4f119c3d94a9aa24c81, type: 3}
       propertyPath: m_Name
@@ -5407,6 +5407,7 @@ GameObject:
   - component: {fileID: 1576947621}
   - component: {fileID: 1576947623}
   - component: {fileID: 1576947624}
+  - component: {fileID: 1576947625}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -6171,6 +6172,19 @@ MonoBehaviour:
   - food: {fileID: 11400000, guid: c0c79efa7665c4aff900dc7c122f8655, type: 2}
     maxHealthPercent: 0.05
     duration: 120
+--- !u!114 &1576947625
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1576947584}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c578c9a3233ed424db3800b32ce64dbc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  message: Ate {0}
 --- !u!4 &1609570296 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1601464460967339328, guid: 62da010430b404922bc87adb93c05aa4, type: 3}
