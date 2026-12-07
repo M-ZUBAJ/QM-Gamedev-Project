@@ -32673,7 +32673,6 @@ PrefabInstance:
       addedObject: {fileID: 1138425146}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 25c7b9a89adb9b142a40a239806afc13, type: 3}
-<<<<<<< HEAD
 --- !u!33 &1777505713493733967
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -37833,13 +37832,6 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
-=======
---- !u!224 &1769847949200616448 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 8901889446246747532, guid: 25c7b9a89adb9b142a40a239806afc13, type: 3}
-  m_PrefabInstance: {fileID: 1769847949200616447}
-  m_PrefabAsset: {fileID: 0}
->>>>>>> Marko-BossEnemyDev
 --- !u!1001 &2657580945830693167
 PrefabInstance:
   m_ObjectHideFlags: 0
