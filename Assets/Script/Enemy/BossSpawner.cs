@@ -8,6 +8,17 @@ public class BossSpawner : MonoBehaviour
     [SerializeField] GameObject bossPrefab;
     [SerializeField] Transform player;
 
+    [Header("Boss Arena")]
+    [Tooltip("Where the player appears when the boss fight begins.")]
+    [SerializeField] Transform arenaPlayerSpawn;
+
+    [Tooltip("Where the boss appears when the boss fight begins.")]
+    [SerializeField] Transform arenaBossSpawn;
+
+    // The player's position and rotation before entering the arena.
+    Vector3 playerReturnPosition;
+    Quaternion playerReturnRotation;
+
     [Header("Spawn Timing")]
     [Tooltip("How many real seconds before dawn the boss should spawn.")]
     [Min(0f)]

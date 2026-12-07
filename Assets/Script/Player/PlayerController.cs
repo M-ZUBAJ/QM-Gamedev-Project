@@ -501,5 +501,27 @@ public class PlayerController : MonoBehaviour
         moveBoost = Mathf.Max(0.1f, times);
     }
 
+    // Teleports the player safely using the Rigidbody.
+    public void TeleportTo(Vector3 position, Quaternion rotation)
+    {
+        rb.position = position;
+        rb.rotation = rotation;
+
+        // Stop any movement carried over from before the teleport.
+        rb.velocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
+
+        // Reset the movement and ground checks.
+        grounded = false;
+        wedged = false;
+        touchingSteep = false;
+        wasGrounded = false;
+        jumpedSinceGrounded = false;
+        stillSince = -1f;
+        sprintedLastStep = false;
+
+        Physics.SyncTransforms();
+    }
+
 
 }
