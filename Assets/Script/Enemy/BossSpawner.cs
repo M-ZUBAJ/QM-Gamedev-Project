@@ -19,6 +19,8 @@ public class BossSpawner : MonoBehaviour
     Vector3 playerReturnPosition;
     Quaternion playerReturnRotation;
 
+    bool playerIsInArena;
+
     [Header("Spawn Timing")]
     [Tooltip("How many real seconds before dawn the boss should spawn.")]
     [Min(0f)]
@@ -111,6 +113,7 @@ public class BossSpawner : MonoBehaviour
         currentBossCombat = null;
 
         Destroy(escapedBoss);
+        ReturnPlayerFromArena();
 
         // Let dawn continue.
         if (DaylightCycle.Current != null)
@@ -203,39 +206,39 @@ public class BossSpawner : MonoBehaviour
             return;
         }
 
-        Vector3 spawnPosition;
-
-        if (useRandomSpawnLocation)
+        // Check that both arena positions have been assigned.
+        if (arenaPlayerSpawn == null || arenaBossSpawn == null)
         {
-            spawnPosition = GetRandomSpawnPosition();
-        }
-        else
-        {
-            if (fixedSpawnPoint == null)
-            {
-                Debug.LogWarning(
-                    "BossSpawner: Assign a Fixed Spawn Point or enable random spawning."
-                );
-                return;
-            }
-
-            spawnPosition = fixedSpawnPoint.position;
+            Debug.LogWarning("BossSpawner: Assign both arena spawn points.");
+            return;
         }
 
-        // Find the ground height, whether using random or fixed spawning.
-        spawnPosition.y = GroundHeight(spawnPosition);
+        // Get the player's movement controller.
+        PlayerController playerController = player.GetComponent<PlayerController>();
 
-        Vector3 directionToPlayer = player.position - spawnPosition;
-        directionToPlayer.y = 0f;
+        if (playerController == null)
+        {
+            Debug.LogWarning("BossSpawner: Player is missing PlayerController.");
+            return;
+        }
 
-        Quaternion spawnRotation = directionToPlayer.sqrMagnitude > 0.001f
-            ? Quaternion.LookRotation(directionToPlayer)
-            : Quaternion.identity;
+        // Remember where the player was before entering the arena.
+        playerReturnPosition = player.position;
+        playerReturnRotation = player.rotation;
 
+        // Teleport the player into the arena.
+        playerController.TeleportTo(
+            arenaPlayerSpawn.position,
+            arenaPlayerSpawn.rotation
+        );
+
+        playerIsInArena = true;
+
+        // Spawn the boss at its arena position.
         currentBoss = Instantiate(
             bossPrefab,
-            spawnPosition,
-            spawnRotation
+            arenaBossSpawn.position,
+            arenaBossSpawn.rotation
         );
 
         currentBossNight = night;
@@ -247,6 +250,32 @@ public class BossSpawner : MonoBehaviour
             DaylightCycle.Current.SetBossDawnHold(true);
 
         Debug.Log("Boss spawned for night " + night + "!");
+    }
+
+
+
+    // Return the player to where they were before the boss fight.
+    void ReturnPlayerFromArena()
+    {
+        if (!playerIsInArena || player == null)
+            return;
+
+        PlayerController playerController = player.GetComponent<PlayerController>();
+
+        if (playerController == null)
+        {
+            Debug.LogWarning("BossSpawner: Could not return player because PlayerController was not found.");
+            return;
+        }
+
+        playerController.TeleportTo(
+            playerReturnPosition,
+            playerReturnRotation
+        );
+
+        playerIsInArena = false;
+
+        Debug.Log("Player returned to their original position.");
     }
 
     Vector3 GetRandomSpawnPosition()
@@ -345,6 +374,7 @@ public class BossSpawner : MonoBehaviour
     {
         if (currentBossCombat != null)
             currentBossCombat.Died -= OnBossDefeated;
+        ReturnPlayerFromArena();
 
         if (currentBossNight == 5)
             nightFiveBossDefeated = true;
